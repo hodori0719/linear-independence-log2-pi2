@@ -1,4 +1,4 @@
-# Linear Independence of $\{1, \log 2, (\log 2)^2, \pi^2\}$ and $\{1, L_\alpha, L_\alpha^2, \operatorname{Li}_2(1/\alpha)\}$
+# Linear Independence of $\{1, \log 2, (\log 2)^2, \pi^2\}$ and $\{1, L_\alpha, L_\alpha^2, \mathrm{Li}_2(1/\alpha)\}$
 
 This repository contains the LaTeX paper and the self-contained Lean 4 / Mathlib formalization proving unconditionally that $1, \log 2, (\log 2)^2, \pi^2$ are linearly independent over $\mathbb{Q}$.
 
@@ -6,7 +6,7 @@ This repository contains the LaTeX paper and the self-contained Lean 4 / Mathlib
 
 - [`Challenge.lean`](Challenge.lean) and [`Solution.lean`](Solution.lean): Palomar Registry statement-and-solution interface (`FourNum.one_log2_log2sq_pisq_linearIndependent`), importing only Mathlib in `Challenge.lean`.
 - [`comparator.json`](comparator.json), [`formalization.yaml`](formalization.yaml), and [`LICENSE`](LICENSE): Palomar Comparator configuration, formalization metadata (v0.4), and Apache-2.0 license.
-- [`paper/fournum_paper.tex`](paper/fournum_paper.tex): LaTeX manuscript (*Linear independence of $1, L_\alpha, L_\alpha^2, \operatorname{Li}_2(1/\alpha)$ and of $1, \log 2, (\log 2)^2, \pi^2$*, by June Yoo).
+- [`paper/fournum_paper.tex`](paper/fournum_paper.tex): LaTeX manuscript (*Linear independence of $1, L_\alpha, L_\alpha^2, \mathrm{Li}_2(1/\alpha)$ and of $1, \log 2, (\log 2)^2, \pi^2$*, by June Yoo).
 - [`HexagonProofs/FourNum.lean`](HexagonProofs/FourNum.lean) and [`HexagonProofs/FourNum/`](HexagonProofs/FourNum/): Complete Lean 4 formalization of the qualitative part of Theorem A(1) (34 modules, all using Lean 4 `module` headers).
 - [`HexagonProofs/`](HexagonProofs/): Shared helper modules (`EntryCongr`, `DBval`, `DBsize`, `DenomBound`, `Lemma4`, `Lucas`, `PiSq`, `B0Cert`, `Zeta3`, `Zeta3Main`) imported by `FourNum`, included so the repository builds standalone.
 - [`scripts/gen_blocks.py`](scripts/gen_blocks.py), [`scripts/gen_certs2.ps1`](scripts/gen_certs2.ps1): Generator scripts for the block LU data (`NVBlockData.lean`) and Frostman certificate claims (`FrostCertB.lean`, `FrostCertW76.lean`, `FrostCertW87.lean`). Lean does not trust their output: every identity and bound is re-checked by the Lean kernel.
