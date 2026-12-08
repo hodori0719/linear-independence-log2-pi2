@@ -1,0 +1,125 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Linear independence of 1, log 2, (log 2)^2, and pi^2"
+  description: >-
+    Unconditional Lean 4 / Mathlib formalization of the linear independence of
+    1, log 2, (log 2)^2, and pi^2 over Q. The proof combines a weight-two
+    Hermite-Pade matrix pencil, mod-p Lucas block diagonalization with
+    kernel-checked LU factorizations and Bezout identities for non-vanishing,
+    an operator factorization through the discrete Hilbert matrix paired with
+    kernel-checked Frostman logarithmic-potential bounds, and purely algebraic
+    2-adic plus odd-prime denominator bounds.
+  authors:
+    - "June Yoo"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "June Yoo"
+
+classification:
+  arxiv: ["math.NT"]
+  msc2020: ["11J72", "11J82", "33B30"]
+
+sources:
+  - title: "Linear independence of 1, L_alpha, L_alpha^2, Li_2(1/alpha) and of 1, log 2, (log 2)^2, pi^2"
+    authors:
+      - "June Yoo"
+    type: "original-proof"
+    location: "paper/fournum_paper.tex"
+    relationship: "other"
+    note: >-
+      Accompanying manuscript included in this repository. This formalization
+      unconditionally proves the qualitative linear independence statement of
+      Theorem A(1).
+
+related_formalizations: []
+
+status:
+  scope: >-
+    Covered: Unconditional qualitative Q-linear independence of
+    {1, log 2, (log 2)^2, pi^2} (Theorem A(1) of paper/fournum_paper.tex),
+    including all three pillars (mod-p non-vanishing, log-gas analytic bounds
+    with kernel-checked Frostman dual measures, and 2-adic/odd-prime
+    denominator bounds). Not covered: quantitative linear-independence
+    exponents in Theorem A (219.97, 171.76, 169.15) and the general bases
+    in Theorem B (|alpha| > 1 in Q and imaginary quadratic fields).
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
+
+automation:
+  methods:
+    - method: "agent"
+      models: ["Claude (Anthropic)", "Gemini (Google)"]
+      framework: "Claude Code and Google Antigravity"
+      tool_setup: >-
+        Interactive AI coding agents iterating against the Lean 4.36.0 compiler
+        and Mathlib under human direction, together with auxiliary Python and
+        PowerShell scripts that generate static rational data (LU factors and
+        Frostman step-density bounds) independently re-checked by the Lean
+        kernel via decide +kernel.
+      cost:
+        wall_time: "multiple days"
+        spend_usd: "subscription-based"
+        hardware: "local machine"
+      prompting_notes: >-
+        Human-directed modularization into NonVanishing, AnalyticBound
+        (Frost* + LogGas*), and DenomBound, enforcing zero sorry, zero
+        native_decide, and standard axioms only.
+  spend_usd: "subscription-based"
+  notes: >-
+    AI assistants were used extensively for proof development, Lean 4
+    formalization, certificate-script generation, and manuscript editing under
+    human oversight. No external script output is trusted by Lean: every
+    identity and bound is verified inside the Lean kernel.
+
+fidelity:
+  divergences: >-
+    (1) Only the qualitative Q-linear independence of {1, log 2, (log 2)^2, pi^2}
+    (Theorem A(1)) is formalized; the quantitative measures of Theorem A and
+    the general Theorem B are not yet formalized.
+    (2) Lemma 3.1 (2-adic vanishing) is proved purely algebraically in
+    PowerSeries Q rather than via analytic continuation of polylogarithm
+    integrals.
+    (3) The kernel-checked Frostman bounds use the elementary subcell penalty
+    estimate (h/2)(L(a)_+ + L(b)_+), yielding analytic exponents E = -1.448 for
+    shape (6,7) and E = -1.417 for shape (7,8) instead of -1.470771 and
+    -1.439998; both remain strictly below -c_den.
+
+review:
+  status: "self-assessed"
+  reviewers:
+    - "June Yoo"
+  notes: >-
+    The advertised statement in Challenge.lean uses only standard Mathlib
+    constants (LinearIndependent, Real.log, Real.pi) with no custom
+    definitions. Verified with lake build and #print axioms (only propext,
+    Classical.choice, Quot.sound).
+
+alignment:
+  namespace: "FourNum"
+  statements:
+    - source: "Theorem A(1) (qualitative)"
+      lean: "FourNum.one_log2_log2sq_pisq_linearIndependent"
+      module: "Solution"
+      status: "proved"
+      note: "Exact Mathlib statement of Q-linear independence of 1, log 2, (log 2)^2, pi^2."
+    - source: "Lemmas 5.1 and 5.2(1) (non-vanishing mod p)"
+      lean: "FourNum.nonVanishing"
+      module: "HexagonProofs.FourNum.NVMain"
+      status: "proved"
+      note: "Proved via Lucas block diagonalization, 30 kernel-checked LU factorizations, and 4 Z[t] Bezout identities."
+    - source: "Lemmas 4.1 and 4.2 (analytic log-gas bound at alpha = 2)"
+      lean: "FourNum.analytic67"
+      module: "HexagonProofs.FourNum.LogGasMain"
+      status: "proved"
+      note: "Unconditional analytic exponent E = -1.448 for shape (6,7); analytic78 gives E = -1.417 for shape (7,8)."
+    - source: "Lemmas 3.1 and 3.3 (denominator bound at alpha = 2)"
+      lean: "FourNum.Denom.denom67"
+      module: "HexagonProofs.FourNum.DenomMain"
+      status: "proved"
+      note: "Unconditional denominator exponent c_den = 1.42846 for shape (6,7); denom78 gives c_den = 1.39639 for shape (7,8)."
+
+acknowledgements: >-
+  Built on Lean 4 and the Mathlib library developed by the Mathlib Community.

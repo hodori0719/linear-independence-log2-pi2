@@ -1,0 +1,1894 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[margin=1.15in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage[dvipsnames]{xcolor}
+\usepackage[
+  colorlinks=true,
+  linkcolor=MidnightBlue,
+  citecolor=ForestGreen,
+  urlcolor=MidnightBlue
+]{hyperref}
+
+% Spacing and display layout
+\linespread{1.08}
+\allowdisplaybreaks[2]
+\setlist{itemsep=0.35em, topsep=0.45em, parsep=0.1em}
+\renewcommand{\arraystretch}{1.22}
+\setcounter{tocdepth}{1}
+
+% Theorem environments
+\newtheorem{theorem}{Theorem}
+\renewcommand{\thetheorem}{\Alph{theorem}}
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{proposition}[lemma]{Proposition}
+\newtheorem{corollary}[lemma]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[lemma]{Definition}
+
+\theoremstyle{remark}
+\newtheorem{remark}[lemma]{Remark}
+
+\numberwithin{equation}{section}
+
+% Macros
+\newcommand{\Li}{\operatorname{Li}}
+\newcommand{\KK}{\mathbb{K}}
+\newcommand{\OK}{\mathcal{O}_{\mathbb{K}}}
+\newcommand{\N}{\mathcal{N}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\XiVal}{\Xi}
+\newcommand{\ord}{\operatorname{ord}}
+\newcommand{\covol}{\operatorname{covol}}
+\newcommand{\Res}{\operatorname{Res}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\Nm}{\mathrm{N}_{\KK/\Q}}
+\newcommand{\Hilb}{\mathsf{H}}
+\newcommand{\Kop}{\mathcal{K}}
+
+\title[Linear independence of $1, L_\alpha, L_\alpha^2, \Li_2(1/\alpha)$]{%
+  Linear independence of $1,\ L_\alpha,\ L_\alpha^2,\ \Li_2(1/\alpha)$\\[3pt]
+  and of $1,\ \log 2,\ (\log 2)^2,\ \pi^2$}
+
+\author{June Yoo}
+
+\date{December 2026}
+
+\begin{document}
+
+\begin{abstract}
+Let $\KK$ be either $\Q$ or an imaginary quadratic field, and let $\alpha \in \OK$ be an
+algebraic integer with $|\alpha| > 1$. Setting $L_\alpha = -\log(1 - 1/\alpha) = \Li_1(1/\alpha)$,
+we prove that the four numbers $1, L_\alpha, L_\alpha^2, \Li_2(1/\alpha)$ are linearly independent
+over $\KK$, with an effective finite linear-independence measure, for every such $\alpha$. At
+$\alpha = 2$, Landen's dilogarithm identity turns this into the linear independence of
+$1, \log 2, (\log 2)^2, \pi^2$ over $\Q$, together with the simultaneous measure
+\[
+  \bigl|q_0 + q_1 \log 2 + q_2 (\log 2)^2 + q_3 \pi^2\bigr| \ge H^{-219.97}
+\]
+for all nonzero integer vectors $\mathbf q = (q_0,q_1,q_2,q_3)$ of sufficiently large height
+$H = \max_i |q_i|$.
+
+Our proof combines a weight-two Hermite--Pad\'e matrix pencil, an exact $p$-adic and
+$(\alpha-1)$-adic denominator analysis on a primal lattice, a logarithmic-potential bound for the
+associated determinants evaluated via explicit dual measures, and a mod-$p$ block diagonalisation
+that reduces non-vanishing to finite resultant computations. For the smallest bases, where
+real-axis estimates lose crucial phase cancellations, we pass to a complex-contour
+(Sommerfeld--Watson) representation and a three-measure potential-theoretic dual bound. Finally,
+the qualitative linear independence of $1, \log 2, (\log 2)^2, \pi^2$ over $\Q$ has been
+formalised and verified in the Lean~4 proof assistant with only the standard axioms
+(Section~\ref{sec:lean}).
+\end{abstract}
+
+\maketitle
+
+\tableofcontents
+
+%======================================================================
+\section{Introduction}\label{sec:intro}
+%======================================================================
+
+\subsection{Background}
+
+For an integer $s \ge 1$ and $|z| < 1$, the $s$-th polylogarithm is defined by the convergent
+power series
+\[
+  \Li_s(z) = \sum_{n=1}^{\infty} \frac{z^n}{n^s}.
+\]
+Special values of polylogarithms at algebraic arguments form one of the most fundamental families
+of periods in number theory, geometry, and mathematical physics
+\cite{Lewin1981,KontsevichZagier2001,Waldschmidt2006,Zagier2007}. At weight one,
+$\Li_1(z) = -\log(1-z)$ produces logarithms of algebraic numbers; at weight two, $\Li_2(z)$
+recovers $\zeta(2) = \pi^2/6$, Catalan's constant $G = \sum_{n \ge 0} (-1)^n/(2n+1)^2$, and
+hyperbolic volumes of ideal tetrahedra and cusped $3$-manifolds \cite{Zagier2007}.
+
+Understanding the algebraic and $\Q$-linear relations among these constants is a classical theme in
+transcendence theory. By Lindemann's theorem \cite{Lindemann1882}, both $\pi$ and $\log 2$ are
+transcendental, so $1, \log 2, (\log 2)^2$ are linearly independent over $\Q$, as are $1$ and
+$\pi^2$. Baker's theory of linear forms in logarithms \cite{Baker1975} resolves $\Q$-linear
+independence (with effective measures) for arbitrary collections of logarithms of algebraic
+numbers, that is, for weight-one values. At higher weights, however, far less is known.
+Following Ap\'ery's breakthrough on the irrationality of $\zeta(2)$ and $\zeta(3)$
+\cite{Apery1979} and Beukers's integral reformulation \cite{Beukers1979}, explicit Pad\'e-type
+constructions yielded sharp irrationality measures for $\log 2$
+\cite{AlladiRobinson1980,Rukhadze1987,Marcovecchio2009} and $\zeta(2)$ \cite{RhinViola1996}.
+
+For values of higher polylogarithms $\Li_s(1/\alpha)$ at fixed arguments, two complementary lines
+of progress have emerged:
+\begin{itemize}[leftmargin=2em]
+\item \emph{Fixed weight, large bases.} Nikishin \cite{Nikishin1979} proved the $\Q$-linear
+independence of $1, \Li_1(1/a), \dots, \Li_m(1/a)$ for rational integers $a$ of sufficiently large
+absolute value. Using explicit Legendre-type Pad\'e approximations, Hata \cite{Hata1990,Hata1993}
+sharpened these thresholds substantially and established quantitative linear independence for
+$1, \Li_1(1/a), \Li_2(1/a)$ for rational integers with $|a|$ above an explicit lower bound.
+Subsequent advances using the Rhin--Viola permutation group method \cite{RhinViola2005} and
+hypergeometric constructions by Viola and Zudilin \cite{ViolaZudilin2018} extended irrationality
+and linear-independence results for dilogarithmic values to smaller rational arguments, while
+still requiring separation from the smallest bases.
+
+\item \emph{Unbounded weight and special $L$-values.} Inspired by the Ball--Rivoal theorem that
+infinitely many odd zeta values are irrational \cite{BallRivoal2001}, Rivoal \cite{Rivoal2003} and
+Marcovecchio \cite{Marcovecchio2006} showed that for any algebraic $z$ with $0 < |z| < 1$, the
+numbers $1, \Li_1(z), \Li_2(z), \dots$ span an infinite-dimensional vector space over $\Q(z)$. In a
+related direction, Rivoal and Zudilin \cite{RivoalZudilin2003} proved that infinitely many even
+Dirichlet beta values $\beta(2k)$ (of which Catalan's constant $G = \beta(2)$ is the first) are
+irrational. Very recently, Calegari, Dimitrov, and Tang \cite{CalegariDimitrovTang2024} introduced
+arithmetic holonomy bounds to establish the $\Q$-linear independence of $1$, $\zeta(2)$, and
+$L(2,\chi_{-3})$.
+\end{itemize}
+
+Despite these advances, two fundamental obstacles remained at weight two. First, standard
+Hermite--Pad\'e constructions lose effectiveness precisely at the smallest algebraic integers
+$|\alpha| > 1$---including the most arithmetic points $\alpha = 2$, $\alpha = 1+i$, and
+$\alpha = 1-\omega^2$ ($\omega = e^{2\pi i/3}$). Second, linear relations mixing \emph{products} of
+weight-one periods, such as $(\log 2)^2$, with weight-two periods such as $\pi^2$ or
+$\Li_2(1/\alpha)$, lie outside both Baker's theorem and classical linear forms in $\Li_1, \Li_2$.
+In particular, while Schanuel's conjecture and Grothendieck's period conjecture
+\cite{KontsevichZagier2001,Waldschmidt2006} predict that $\log 2$ and $\pi$ are algebraically
+independent, even the qualitative $\Q$-linear independence of $1, \log 2, \pi^2$---let alone of
+$1, \log 2, (\log 2)^2, \pi^2$---has remained open.
+
+The purpose of this paper is to establish full four-dimensional linear independence, with
+effective quantitative measures, for the complete weight-two space
+\[
+  \mathcal V_4(\alpha) \;=\; \operatorname{span}_{\KK}\Bigl\{1,\; L_\alpha,\; L_\alpha^2,\;
+  \Li_2\bigl(\tfrac{1}{\alpha}\bigr)\Bigr\}
+\]
+at \emph{every} algebraic integer $\alpha$ with $|\alpha| > 1$ in $\Q$ or in an imaginary quadratic
+field $\KK$, with no size threshold on $|\alpha|$ and no restriction on the class number of $\KK$.
+
+\subsection{Main results}
+
+Throughout the paper, let $\KK = \Q$ or $\KK = \Q(\sqrt{\mathfrak d})$ with $\mathfrak d < 0$ a
+fundamental discriminant (of arbitrary class number $h_\KK \ge 1$), let $\OK$ be the ring of
+integers of $\KK$, and let $\alpha \in \OK$ satisfy $|\alpha| > 1$. Taking principal branches, we
+set
+\[
+  L_\alpha \;=\; \sum_{n=1}^{\infty} \frac{\alpha^{-n}}{n}
+  \;=\; -\log\Bigl(1 - \frac{1}{\alpha}\Bigr),
+  \qquad
+  \Li_2\Bigl(\frac{1}{\alpha}\Bigr) \;=\; \sum_{n=1}^{\infty} \frac{\alpha^{-n}}{n^2}.
+\]
+For a nonzero vector $\mathbf q = (q_0, q_1, q_2, q_3) \in \OK^4 \setminus \{0\}$, we write
+$H = H(\mathbf q) = \max_{0 \le i \le 3} |q_i|$ for its height. We denote by $\mu_4(\alpha)$ the
+simultaneous linear-independence exponent of the basis $\{1, L_\alpha, L_\alpha^2, \Li_2(1/\alpha)\}$
+over $\KK$, that is, the infimum of real numbers $\mu$ such that
+\[
+  \bigl|q_0 + q_1 L_\alpha + q_2 L_\alpha^2 + q_3 \Li_2(\tfrac{1}{\alpha})\bigr|
+  \;\ge\; H^{-\mu}
+\]
+for all $\mathbf q \in \OK^4 \setminus \{0\}$ of sufficiently large height $H$. Similarly, for a
+single number $\xi \in \C$, $\mu(\xi)$ (or $\mu_{\KK}(\xi)$) denotes its irrationality exponent
+over $\Q$ (or $\KK$).
+
+Our principal concrete result concerns the base $\alpha = 2$, where $L_2 = \log 2$ and Landen's identity
+\cite{Lewin1981} gives $\Li_2(\frac{1}{2}) = \frac{\pi^2}{12} - \frac{1}{2}(\log 2)^2$, so
+$\mathcal V_4(2) = \operatorname{span}_{\Q}\{1, \log 2, (\log 2)^2, \pi^2\}$.
+
+\begin{theorem}[The case $\alpha = 2$]\label{thm:A}
+\leavevmode
+\begin{enumerate}[label=\textup{(\arabic*)}]
+\item The four numbers $1, \log 2, (\log 2)^2, \pi^2$ are linearly independent over $\Q$. More
+precisely, there is an effectively computable constant $C > 0$ such that
+\[
+  \bigl|q_0 + q_1 \log 2 + q_2 (\log 2)^2 + q_3 \pi^2\bigr|
+  \;\ge\; \exp\bigl(-C (\log H)^2\bigr)
+\]
+for every $\mathbf q = (q_0, q_1, q_2, q_3) \in \Z^4 \setminus \{0\}$, where
+$H = \max(3, |q_0|, |q_1|, |q_2|, |q_3|)$.
+
+\item There is an effectively computable threshold $H_0$ such that for every
+$\mathbf q \in \Z^4 \setminus \{0\}$ with $H(\mathbf q) \ge H_0$,
+\[
+  \bigl|q_0 + q_1 \log 2 + q_2 (\log 2)^2 + q_3 \pi^2\bigr| \;\ge\; H^{-219.97}.
+\]
+
+\item For every fixed linear combination $\xi = q_1 \log 2 + q_2 (\log 2)^2 + q_3 \pi^2$ with
+$q_1, q_2, q_3 \in \Q$ and $(q_2, q_3) \ne (0,0)$, the irrationality exponent satisfies
+$\mu(\xi) \le 171.76$. If moreover $R^{\mathrm{hom}}_{7,8}(12q_3,\, 2q_2 + 12q_3) \ne 0$
+\textup{(}where $R^{\mathrm{hom}}_{7,8}$ is the explicit binary form of degree $14$ in
+Lemma~\ref{lem:resultants}\textup{)}, then $\mu(\xi) \le 169.15$; this sharpened bound applies in
+particular to $\pi^2 + \log 2$, $\pi^2 + (\log 2)^2$, $\Li_2(\tfrac{1}{2})$, $\pi^2$, and
+$(\log 2)^2$.
+\end{enumerate}
+\end{theorem}
+
+The qualitative part of Theorem~\ref{thm:A}(1)---the $\Q$-linear independence of
+$1, \log 2, (\log 2)^2, \pi^2$---has been unconditionally formalised and checked in the Lean~4
+proof assistant using Mathlib \cite{deMouraUllrich2021,Mathlib2020}, without \texttt{sorry} and
+relying only on the standard axioms; see Section~\ref{sec:lean} for a detailed summary.
+
+Our general theorem removes all size thresholds on $|\alpha|$ and applies uniformly across $\Q$
+and every imaginary quadratic field, regardless of class number.
+
+\begin{theorem}[All rational and imaginary quadratic bases]\label{thm:B}
+For every rational integer $a \in \Z$ with $|a| \ge 2$ and every imaginary quadratic integer
+$\alpha$ with $|\alpha| > 1$ \textup{(}over any imaginary quadratic field $\KK$ of arbitrary class
+number $h_\KK \ge 1$\textup{)},
+\[
+  \dim_{\KK} \mathcal V_4(\alpha) = 4 \qquad \text{and} \qquad \mu_4(\alpha) < \infty,
+\]
+with an effectively computable linear-independence exponent $\mu_4(\alpha)$. Explicit exponents
+for several notable bases are collected in Table~\ref{tab:exponents}.
+\end{theorem}
+
+Qualitatively, the linear independence in Theorem~\ref{thm:A}(1) is the $\alpha = 2$
+specialisation of Theorem~\ref{thm:B} via Landen's identity; we state Theorem~\ref{thm:A}
+separately both because $\{1, \log 2, (\log 2)^2, \pi^2\}$ is the principal arithmetic application
+with dedicated sharp exponents in~(2)--(3), and because its proof in Section~\ref{sec:ellipsoid}
+provides the model for the general case. Within the proof of Theorem~\ref{thm:B}
+(Section~\ref{sec:orbits}), the real-axis method of Sections~\ref{sec:matrices}--\ref{sec:ellipsoid}
+already covers every base with $|\alpha| > 3.35$ \textup{(}uniformly via monotonicity in
+$|\alpha|$\textup{)} together with $58$ of the $113$ small conjugacy orbits of norm
+$2 \le \Nm(\alpha) \le 12$ \textup{(}including $a = 2, 3$\textup{)}; only the remaining $55$ small
+orbits require the complex-contour refinement of Section~\ref{sec:complex}.
+
+\begin{table}[htbp]
+\centering
+\caption{Explicit upper bounds for irrationality and simultaneous linear-independence exponents (rounded upward).}
+\label{tab:exponents}
+\begin{tabular}{@{}llcc@{}}
+\toprule
+Base & Space $\mathcal V_4(\alpha)$ / arithmetic context & $\mu(\xi) \le$ & $\mu_4(\alpha) \le$ \\
+\midrule
+$a = 2$ & $\{1, \log 2, (\log 2)^2, \pi^2\}$ & $169.15$ / $171.76$ & $219.97$ \\
+$a = 3$ & $\{1, \log\tfrac{3}{2}, (\log\tfrac{3}{2})^2, \Li_2(\tfrac{1}{3})\}$ & $66.64$ / $69.41$ & $99.64$ \\
+$a = -2$ & $\{1, \log\tfrac{3}{2}, (\log\tfrac{3}{2})^2, \Li_2(-\tfrac{1}{2})\}$ & $70.59$ & $102.76$ \\
+$a = -3$ & $\{1, \log\tfrac{4}{3}, (\log\tfrac{4}{3})^2, \Li_2(-\tfrac{1}{3})\}$ & $60.83$ & $90.70$ \\
+$\alpha = 1 + i$ & $\Z[i]$, involves Catalan's constant $G$ & $8106.81$ & $8869.39$ \\
+$\alpha = 1 - \omega^2$ & $\Z[\omega]$, involves $\operatorname{Vol}(S^3 \setminus 4_1)$ & $396.17$ & $497.63$ \\
+$\alpha = \tfrac{1+\sqrt{-15}}{2}$ & $\mathcal O_{\Q(\sqrt{-15})}$ (class number $h = 2$) & $95.95$ & $150.49$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{remark}[Catalan's constant and the figure-eight knot volume]\label{rem:catalan}
+Classical dilogarithm evaluations \cite{Lewin1981,Zagier2007} give
+\[
+  \Li_2\Bigl(\frac{1}{1+i}\Bigr) + \frac{1}{2} L_{1+i}^2 = \frac{\pi^2}{48} - iG,
+  \qquad
+  \operatorname{Im}\Li_2\Bigl(\frac{1}{1-\omega^2}\Bigr)
+  = -\frac{1}{3}\operatorname{Vol}(S^3 \setminus 4_1) + \frac{\pi}{6}\log 3,
+\]
+where $G$ is Catalan's constant and $\operatorname{Vol}(S^3 \setminus 4_1)$ is the hyperbolic
+volume of the figure-eight knot complement. Theorem~\ref{thm:B} establishes the $\Q(i)$- and
+$\Q(\omega)$-linear independence of the complex basis of $\mathcal V_4(\alpha)$, in which $G$ and
+$\operatorname{Vol}(S^3 \setminus 4_1)$ appear as imaginary parts of $\Li_2(1/\alpha)$. It does
+\emph{not} imply the irrationality of the real constants $G$ or
+$\operatorname{Vol}(S^3 \setminus 4_1)$ on their own.
+\end{remark}
+
+\subsection{Outline of the proof}
+
+Rather than building isolated simultaneous rational approximations to the four numbers
+$1, L_\alpha, L_\alpha^2, \Li_2(1/\alpha)$ one vector at a time, we reduce a putative linear
+relation with coefficients $(c_1, c_2, c_3) \in \OK^3 \setminus \{(c_1, 0, 0)\}$ to a single
+scalar quantity
+\[
+  \XiVal(\alpha) \;=\; c_1 \Li_1\Bigl(\frac{1}{\alpha}\Bigr)
+  + c_2 \Li_2\Bigl(\frac{1}{\alpha}\Bigr)
+  + c_3 \cdot \frac{1}{2} \Li_1\Bigl(\frac{1}{\alpha}\Bigr)^2,
+\]
+and study an $m \times m$ affine matrix pencil $\N^{(K)}_m(\alpha; X) = A_m(\alpha) X + B_m(\alpha)$
+whose entries are explicit rational functions of $\alpha$ (Section~\ref{sec:matrices}). The proof
+combines five main ingredients:
+
+\begin{enumerate}[leftmargin=2em, label=\textup{(\roman*)}]
+\item \emph{Exact matrix identities and linking} (Section~\ref{sec:matrices}). The matrix
+$\N^{(K)}_m(\alpha; X)$ is related by explicit triangular transformations to two companion
+matrices: a Hankel-like matrix $\mathcal H^{(K)}_m$ suited to analytic factorisation, and a
+binomial-weighted matrix $\mathcal M^{(K)}_m$ suited to congruences modulo primes. Furthermore,
+the leading matrix $A_m(\alpha)$ has the exact determinant
+$\det A_m(\alpha) = (1-\alpha)^{m(K-m)}\alpha^{m(m+1)/2}$, which is a unit away from
+$\alpha(\alpha-1)$.
+
+\item \emph{Arithmetic on the primal lattice} (Section~\ref{sec:arith}). To obtain the sharp
+denominator exponent needed at $\alpha = 2$, we work with the primal lattice
+$\Lambda_{m,K} = \{\mathbf x \in \KK^m : A_m\mathbf x, B_m\mathbf x \in \OK^m\}$, allowing
+$\mathbf x$ to range over $\KK^m$ rather than $\OK^m$. Localising at each prime ideal $\mathfrak q$
+(which works uniformly for every class number $h_\KK \ge 1$) exposes three distinct gains: an extra
+$\alpha$-adic vanishing order $V_\alpha(m) \sim \frac{1}{6} m^2$ (Lemma~\ref{lem:alphaadic}), an
+exact bound on $(\alpha-1)$-adic poles via row reduction over $\Q[[\alpha-1]]$
+(Lemma~\ref{lem:dvr}), and an optimised prime-clearing rule for odd primes $p \in (\sqrt{K}, K]$
+(Lemma~\ref{lem:covol}).
+
+\item \emph{Operator factorisation and logarithmic-potential bounds} (Section~\ref{sec:analytic}).
+Evaluating $\mathcal H^{(K)}_m$ at $X = \XiVal(\alpha)$ produces a series representation whose
+unbounded harmonic-number terms cancel via a contour residue identity, yielding a clean operator
+factorisation $\mathcal H^{(K)}(\XiVal(\alpha)) = W_K \Kop B(\alpha)$ through the discrete
+Hilbert matrix $\Hilb$ \cite{HLP1934}. Expanding $\det(W_K W_K^*)$ and $\det(B^* B)$ by
+Cauchy--Binet converts $\frac{1}{m^2} \log |\det \N^{(K)}(\XiVal(\alpha))|$ into two
+one-dimensional logarithmic-energy variational problems with density constraint $\le 2$
+\cite{SaffTotik1997}. By convex (Frostman) duality, any explicit piecewise-constant rational
+probability measure yields a rigorous, discretisation-error-free upper bound
+(Lemma~\ref{lem:loggas}). Monotonicity in $|\alpha|$ then covers all $|\alpha| \ge 3.35$ at once
+(Lemma~\ref{lem:mono}).
+
+\item \emph{Non-vanishing via mod-$p$ block diagonalisation} (Section~\ref{sec:modp}). To rule
+out $\det \N^{(K)}_m(\alpha; u/v) = 0$ uniformly in the unknown coefficients $(c_1, c_2, c_3)$, we
+specialise to $m = m_0 p$ and $K = K_0 p$ for a large split prime $p$. Applying Lucas's theorem
+\cite{Lucas1878} to the binomial entries reveals that $p^2 \mathcal M^{(K_0 p)}_{m_0 p}$ is
+congruent modulo $\mathfrak p$ to a block-diagonal matrix composed of $p-1$ twisted copies of a
+small $m_0 \times m_0$ block $B^{(1)}$ and one copy of $\mathcal M^{(K_0)}_{m_0}(\alpha;0,c_2,c_3;0)$
+(Lemma~\ref{lem:lucas}), completely independent of $c_1$ and $u/v$. Choosing two shapes
+(or three shapes for all $\alpha$ simultaneously) whose associated homogeneous polynomials in
+$(c_2, c_3)$ are coprime reduces non-vanishing for all large primes $p$ to finite resultant and
+B\'ezout identities (Lemma~\ref{lem:resultants}).
+
+\item \emph{Ellipsoid measures and complex contours} (Sections~\ref{sec:ellipsoid}--\ref{sec:orbits}).
+For qualitative independence, comparing the upper bound on $|\det \N(\XiVal)|$ against the lower
+bound from $\covol(\Lambda_{m,K})^{-1}$ already yields a contradiction as soon as the analytic
+exponent beats the denominator exponent. To extract effective linear-independence measures, we
+apply Minkowski's convex body theorem \cite{Minkowski1896} to a weighted quadratic form $G_m$ on
+$\Lambda_{m,K}$, bounding the mixed minors of $\det G_m$ via Fischer's and Horn's singular-value
+inequalities \cite{Horn1950,HornJohnson2013} and three closed-form operator estimates
+(Lemmas~\ref{lem:fischer} and \ref{lem:three}). For the $55$ small orbits where the real-axis
+bound fails to overcome the denominators, we deform the series into a pair of complex contours
+using a Sommerfeld--Watson kernel and Andr\'eief's identity \cite{Andreief1886}, replacing the
+two real measures by a coupled three-measure potential problem (Section~\ref{sec:complex}). The
+degenerate case $c_2 = c_3 = 0$ is handled throughout by classical Legendre--Pad\'e approximations
+(Lemma~\ref{lem:LP}).
+\end{enumerate}
+
+%======================================================================
+\section{The weight-two matrices}\label{sec:matrices}
+%======================================================================
+
+\subsection{Basis reduction}
+
+Fix coefficients $(c_1, c_2, c_3) \in \OK^3$ and set
+\begin{equation}\label{eq:Xtrue}
+  \XiVal(\alpha) \;=\; c_1 \Li_1\Bigl(\frac{1}{\alpha}\Bigr)
+  + c_2 \Li_2\Bigl(\frac{1}{\alpha}\Bigr)
+  + c_3 \cdot \frac{1}{2} \Li_1\Bigl(\frac{1}{\alpha}\Bigr)^2.
+\end{equation}
+At $\alpha = 2$, since $\Li_1(\frac{1}{2}) = \log 2$ and Landen's identity \cite{Lewin1981} gives
+$\Li_2(\frac{1}{2}) = \frac{\pi^2}{12} - \frac{1}{2}(\log 2)^2$, any rational linear form in
+$1, \log 2, (\log 2)^2, \pi^2$ can be rewritten as
+\begin{equation}\label{eq:reduction}
+  q_0 + q_1 \log 2 + q_2 (\log 2)^2 + q_3 \pi^2 \;=\; q_0 + \XiVal(2),
+  \qquad (c_1, c_2, c_3) = (q_1,\; 12q_3,\; 2q_2 + 12q_3).
+\end{equation}
+When $c_2 = c_3 = 0$, the linear form collapses to $q_0 + q_1 L_\alpha$, which is settled by
+classical Legendre--Pad\'e approximations (Lemma~\ref{lem:LP} below; for qualitative Theorem~\ref{thm:A}(1),
+the irrationality of $\log 2$ alone suffices). \emph{From now on we assume $(c_2, c_3) \ne (0,0)$.}
+
+\subsection{The linear functionals $M_0$ and $M_1$}
+
+Treat $\alpha$ as an indeterminate and write $x = 1/(\alpha - 1)$. Denote the $n$-th harmonic
+number by $H_n = \sum_{j=1}^n 1/j$, with $H_0 = 0$. Define two $\Q$-linear functionals
+$M_0, M_1 \colon \Q[t] \to \Q(x)$ on the binomial polynomial basis $\binom{t}{r}$ ($r \ge 0$) by
+\begin{equation}\label{eq:M}
+  M_0\Bigl(\tbinom{t}{r}\Bigr) = \begin{cases} x, & r = 0, \\ x^r + x^{r+1}, & r \ge 1, \end{cases}
+  \qquad
+  M_1\Bigl(\tbinom{t}{r}\Bigr) = \begin{cases} 0, & r = 0, \\ H_{r-1} x^r + H_r x^{r+1}, & r \ge 1. \end{cases}
+\end{equation}
+For complex $\alpha$ with $|\alpha| > 1$ and any polynomial $P \in \C[t]$, expanding in powers of
+$\alpha^{-1}$ yields the convergent series representations
+\begin{equation}\label{eq:Mseries}
+  M_0(P) = \sum_{n=1}^{\infty} P(n)\,\alpha^{-n},
+  \qquad
+  M_1(P) = \sum_{n=1}^{\infty} H_{n-1} P(n)\,\alpha^{-n}
+           - \Li_1\Bigl(\frac{1}{\alpha}\Bigr) M_0(P).
+\end{equation}
+
+\subsection{The row functionals}
+
+Fix integers $1 \le m < K$ and write $c = K - m \ge 1$ and $\kappa = K/m > 1$. For each
+$\ell \in \{1, \dots, K\}$ and $Q \in \Q[t]$, define the difference quotient
+\[
+  q_\ell(Q)(t) = \frac{Q(t) - Q(-\ell)}{t + \ell} \in \Q[t]
+\]
+and the partial sum
+\[
+  T(\ell) = \sum_{n=1}^{\ell} \biggl(\frac{c_1}{n} + \frac{c_2}{n^2}
+            + c_3 \frac{H_{n-1}}{n}\biggr) \alpha^{-n}.
+\]
+We then associate to $(\ell, Q)$ the affine linear functional in an indeterminate $X$:
+\begin{equation}\label{eq:Nl}
+  N_\ell(Q; X) = \alpha^\ell Q(-\ell)\bigl(X - T(\ell)\bigr)
+  + (c_1 + c_3 H_\ell)\, M_0\bigl(q_\ell(Q)\bigr)
+  - c_3 M_1\bigl(q_\ell(Q)\bigr)
+  - c_2 M_0\bigl(q_\ell(Q)'\bigr).
+\end{equation}
+
+\begin{lemma}[Series identity]\label{lem:series}
+For every $\alpha \in \C$ with $|\alpha| > 1$, every integer $\ell \ge 1$, and every polynomial
+$Q \in \C[t]$,
+\begin{equation}\label{eq:series}
+  N_\ell\bigl(Q; \XiVal(\alpha)\bigr)
+  = \sum_{n=1}^{\infty} \alpha^{-n} \Biggl[
+      \frac{\bigl(c_1 + c_3 L_\alpha + c_3 H_\ell - c_3 H_{n-1}\bigr) Q(n)}{n + \ell}
+      + c_2 \biggl(\frac{Q(n)}{(n+\ell)^2} - \frac{Q'(n)}{n+\ell}\biggr)
+    \Biggr].
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Decompose the two rational terms in $n$ as
+\[
+  \frac{Q(n)}{n+\ell} = q_\ell(Q)(n) + \frac{Q(-\ell)}{n+\ell},
+  \qquad
+  \frac{Q(n)}{(n+\ell)^2} - \frac{Q'(n)}{n+\ell}
+  = -q_\ell(Q)'(n) + \frac{Q(-\ell)}{(n+\ell)^2}.
+\]
+By \eqref{eq:Mseries}, summing the polynomial parts $q_\ell(Q)(n)$ and $-q_\ell(Q)'(n)$ against
+$\alpha^{-n}$ reproduces precisely the $M_0$ and $M_1$ terms in \eqref{eq:Nl}. For the
+$Q(-\ell)$ parts, shifting the index to $s = n + \ell$ turns the $c_1$- and $c_2$-series into
+$\alpha^\ell\bigl(\Li_1(1/\alpha) - \sum_{s=1}^{\ell} \alpha^{-s}/s\bigr)$ and
+$\alpha^\ell\bigl(\Li_2(1/\alpha) - \sum_{s=1}^{\ell} \alpha^{-s}/s^2\bigr)$, respectively.
+For the $c_3$-series, we use the generating identity
+\[
+  \sum_{n=1}^{\infty} \alpha^{-n} \frac{H_\ell - H_{n-1} + L_\alpha}{n + \ell}
+  = \alpha^\ell \Biggl(\frac{1}{2} L_\alpha^2
+    - \sum_{n=1}^{\ell} \frac{H_{n-1}}{n}\alpha^{-n}\Biggr),
+\]
+which holds at $z = 1/\alpha = 0$ and is verified for $|z| < 1$ by differentiating both sides with
+respect to $z$. Collecting all three contributions yields $\alpha^\ell Q(-\ell)(\XiVal(\alpha) - T(\ell))$.
+\end{proof}
+
+\subsection{Triangular relations and $\det A_m$}
+
+Set $N_{\ell, k}(X) = N_\ell\bigl(\binom{t}{k}; X\bigr)$ for $1 \le \ell \le K$ and
+$0 \le k < m$, and put $D_K(t) = \prod_{\ell=1}^{K} (t + \ell)$. We introduce three $m \times m$
+matrices ($0 \le i, j, k < m$):
+\begin{align*}
+  \N^{(K)}_{j,k}(X)
+  &= \sum_{\ell=1}^{j+c+1} (-1)^{\ell-1} \binom{j+c}{\ell-1} N_{\ell,k}(X)
+   = \bigl(A_m(\alpha) X + B_m(\alpha)\bigr)_{j,k}, \\
+  \mathcal H^{(K)}_{i,k}(X)
+  &= \sum_{\ell=1}^{K} \frac{(-\ell)^i}{D_K'(-\ell)} N_{\ell,k}(X), \\
+  \mathcal M^{(K)}_{i,k}(X)
+  &= \sum_{\ell=1}^{K} (-1)^{\ell-1} \binom{K-1}{\ell-1} \binom{-\ell}{i} N_{\ell,k}(X).
+\end{align*}
+Each of these three matrices plays a distinct role: $\N^{(K)}$ has small entries and clean
+$p$-adic denominators, $\mathcal H^{(K)}$ admits an operator factorisation at $X = \XiVal(\alpha)$,
+and $\mathcal M^{(K)}$ enjoys simple Lucas congruences modulo primes. The next lemma shows that
+they differ only by explicit triangular factors and evaluates $\det A_m(\alpha)$ in closed form.
+
+\begin{lemma}[Matrix linking and $\det A_m$]\label{lem:linking}
+\leavevmode
+\begin{enumerate}[label=\textup{(\arabic*)}]
+\item Let $P_j(t) = (j+c)! \prod_{r=j+c+2}^{K} (t+r) = \sum_{i=0}^{m-1} U_{j,i}\, t^i$. Then
+$\N^{(K)}(X) = U\,\mathcal H^{(K)}(X)$ and
+\begin{equation}\label{eq:linking}
+  \det \N^{(K)}(X)
+  = (-1)^{\frac{m(m-1)}{2}} \Biggl(\prod_{j=0}^{m-1} (j+c)!\Biggr) \det \mathcal H^{(K)}(X)
+  = \pm \Biggl(\prod_{j=0}^{m-1} \frac{(j+c)!\, j!}{(K-1)!}\Biggr) \det \mathcal M^{(K)}(X).
+\end{equation}
+
+\item The row generating functions and determinant of $A_m(\alpha)$ are given by
+\begin{equation}\label{eq:Agf}
+  \sum_{k=0}^{\infty} \bigl(A_m(\alpha)\bigr)_{j,k} w^k
+  = \frac{\alpha}{1+w} \biggl((1-\alpha) + \frac{\alpha w}{1+w}\biggr)^{j+c}
+\end{equation}
+and
+\begin{equation}\label{eq:detA}
+  \det A_m(\alpha) = (1 - \alpha)^{m(K-m)} \alpha^{m(m+1)/2}.
+\end{equation}
+In particular, $\det A_m(\alpha)$ is a unit at every prime ideal $\mathfrak q \nmid \alpha(\alpha-1)$;
+at $\alpha = 2$ it equals $\pm 2^{m(m+1)/2}$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) By partial fractions,
+\[
+  \sum_{\ell=1}^{j+c+1} \frac{(-1)^{\ell-1}\binom{j+c}{\ell-1}}{t + \ell}
+  = \frac{(j+c)!}{\prod_{r=1}^{j+c+1} (t+r)}
+  = \frac{P_j(t)}{D_K(t)}
+  = \sum_{\ell=1}^{K} \frac{P_j(-\ell)}{D_K'(-\ell)}\frac{1}{t+\ell}.
+\]
+Comparing residues at $t = -\ell$ and expanding $P_j(-\ell) = \sum_{i=0}^{m-1} U_{j,i} (-\ell)^i$
+yields $\N^{(K)} = U\,\mathcal H^{(K)}$. Since $\deg P_j = m - 1 - j$ with leading coefficient
+$(j+c)!$, the matrix $U$ vanishes strictly below the anti-diagonal and has entries $(j+c)!$ along
+the anti-diagonal, proving the first identity in \eqref{eq:linking}. For the second identity, note
+that $D_K'(-\ell) = (-1)^{\ell-1}(\ell-1)!(K-\ell)!$, so
+\[
+  \frac{1}{D_K'(-\ell)} = \frac{(-1)^{\ell-1}}{(K-1)!}\binom{K-1}{\ell-1}.
+\]
+Because $\binom{-\ell}{i} = (-\ell)^i/i! + (\text{lower powers of } -\ell)$, we have
+$\mathcal M^{(K)} = (K-1)!\,\mathcal L\,\mathcal H^{(K)}$ for a lower triangular matrix
+$\mathcal L$ with diagonal entries $1/i!$, and taking determinants completes part~(1).
+
+(2) Since $(A_m)_{j,k} = \sum_{\ell=1}^{j+c+1} (-1)^{\ell-1}\binom{j+c}{\ell-1} \alpha^\ell \binom{-\ell}{k}$
+and $\sum_{k \ge 0} \binom{-\ell}{k} w^k = (1+w)^{-\ell}$, the binomial theorem immediately gives
+\eqref{eq:Agf}. Expanding the $(j+c)$-th power produces the factorisation $A_m = S D T$ with
+\[
+  S_{j,r} = (1-\alpha)^{j+c-r} \binom{j+c}{r}, \qquad
+  D = \diag\bigl(\alpha^{r+1}\bigr)_{0 \le r < m}, \qquad
+  T_{r,k} = [w^k]\,\frac{w^r}{(1+w)^{r+1}} = (-1)^{k-r}\binom{k}{r}.
+\]
+Here terms with $r \ge m$ do not contribute to columns $k < m$ because $T_{r,k} = 0$ for $r > k$.
+The matrix $T$ is unit upper triangular, so $\det T = 1$. Pulling $(1-\alpha)^{j+c}$ out of row $j$
+of $S$ and $(1-\alpha)^{-r}$ out of column $r$ leaves the shifted Pascal matrix
+$\bigl(\binom{j+c}{r}\bigr)_{0 \le j, r < m}$, which factors by Vandermonde's identity as the
+product of the unit lower triangular matrix $\bigl(\binom{j}{i}\bigr)$ and the unit upper
+triangular matrix $\bigl(\binom{c}{r-i}\bigr)$. Thus $\det S = (1-\alpha)^{mc}$, while
+$\det D = \alpha^{m(m+1)/2}$, establishing \eqref{eq:detA}.
+\end{proof}
+
+%======================================================================
+\section{Denominators and the primal lattice}\label{sec:arith}
+%======================================================================
+
+Let $d_K = \operatorname{lcm}(1, 2, \dots, K)$. We associate to the pencil
+$\N^{(K)}_m(\alpha; X) = A_m(\alpha) X + B_m(\alpha)$ the \emph{primal lattice}
+\begin{equation}\label{eq:primal}
+  \Lambda_{m,K} = \bigl\{\mathbf x \in \KK^m : A_m(\alpha)\mathbf x \in \OK^m
+  \text{ and } B_m(\alpha)\mathbf x \in \OK^m\bigr\},
+  \qquad
+  \mathcal P_{m,K}(\alpha) = \begin{bmatrix} A_m(\alpha) \\ B_m(\alpha) \end{bmatrix}.
+\end{equation}
+Crucially, $\mathbf x$ is allowed to range over $\KK^m$ rather than $\OK^m$; this freedom is what
+captures the $\alpha$-adic saving below. Since $\det A_m(\alpha) \ne 0$ by
+Lemma~\ref{lem:linking}(2), the $2m \times m$ matrix $\mathcal P_{m,K}(\alpha)$ has full column
+rank $m$, so $\Lambda_{m,K}$ is a full $\OK$-lattice in $\KK^m$.
+
+At every prime ideal $\mathfrak q$ of $\OK$, the localisation $\mathcal O_{\KK,\mathfrak q}$ is a
+principal ideal domain---regardless of whether the class number $h_\KK$ exceeds $1$. Passing to
+Smith normal form over $\mathcal O_{\KK,\mathfrak q}$ shows that the local index satisfies
+\[
+  \bigl[\mathcal O_{\KK,\mathfrak q}^m : \Lambda_{m,K,\mathfrak q}\bigr]
+  = \Nm(\mathfrak q)^{-\min_{|S| = m} v_{\mathfrak q}(\det M_S(\alpha))},
+\]
+where $M_S(\alpha)$ ranges over all $\binom{2m}{m}$ maximal $m \times m$ row-submatrices of
+$\mathcal P_{m,K}(\alpha)$. Bounding the covolume of $\Lambda_{m,K}$ therefore reduces to bounding
+$v_{\mathfrak q}(\det M_S(\alpha))$ from below uniformly in $S$.
+
+\begin{lemma}[$\alpha$-adic vanishing]\label{lem:alphaadic}
+Treat $\alpha$ as an indeterminate. For all integers $1 \le m \le K$, all coefficients
+$(c_1, c_2, c_3)$, and every maximal $m \times m$ row-submatrix $M_S(\alpha)$ of
+$\mathcal P_{m,K}(\alpha)$,
+\[
+  \ord_{\alpha=0} \det M_S(\alpha) \;\ge\; V_\alpha(m) = \sum_{k=0}^{m-1} r_k,
+  \qquad r_k = \Bigl\lfloor \frac{k+1}{3} \Bigr\rfloor,
+\]
+so that $V_\alpha(m) = \frac{1}{6} m^2 - O(m)$.
+\end{lemma}
+
+\begin{proof}
+Replace the column polynomial basis $\binom{t}{k}$ by the monic integer basis
+\[
+  P_k(t) = \prod_{j=0}^{k-1} \Bigl(t + \Bigl\lfloor \frac{j+1}{3} \Bigr\rfloor\Bigr)
+  \qquad (0 \le k < m).
+\]
+The change-of-basis matrix is triangular with determinant $\prod_{k=0}^{m-1} k! \in \Z \setminus \{0\}$,
+leaving $\ord_{\alpha=0} \det M_S(\alpha)$ unchanged. Note that $P_k$ vanishes to order $3$ at
+every $-s$ with $1 \le s < r_k$, and to order at least $2$ at $0$ whenever $r_k \ge 1$. We show
+that every entry in column $k$ of both $A_m$ and $B_m$, written in this basis, satisfies
+$\ord_{\alpha=0} \ge r_k$.
+
+\medskip\noindent\emph{Power series at $\alpha = 0$.}
+Expanding $x = \frac{1}{\alpha-1} = -\sum_{s \ge 0} \alpha^s$ in \eqref{eq:M} gives, for any
+$q \in \Q[t]$,
+\begin{align*}
+  M_0(q) &= -q(0) - \sum_{s=1}^{\infty} q(-s)\,\alpha^s,
+  \qquad
+  M_0(q') = -q'(0) - \sum_{s=1}^{\infty} q'(-s)\,\alpha^s, \\
+  M_1(q) &= q'(0) + \sum_{s=1}^{\infty} \biggl(q'(-s) - H_s q(-s)
+            + \sum_{j=1}^{s} \frac{q(-(s-j))}{j}\biggr) \alpha^s.
+\end{align*}
+Consequently, if $q(-s) = q'(-s) = 0$ for all $0 \le s < r_k$, then all three series are
+$O(\alpha^{r_k})$.
+
+\medskip\noindent\emph{Rows of $A_m$.}
+The entries of $A_m$ are linear combinations of $\alpha^\ell P_k(-\ell)$. For $1 \le \ell < r_k$
+we have $P_k(-\ell) = 0$, while for $\ell \ge r_k$ we immediately have $\alpha^\ell = O(\alpha^{r_k})$.
+
+\medskip\noindent\emph{Rows of $B_m$.}
+Decompose $N_\ell(P_k; 0) = c_1 \Lambda_1 + c_2 \Lambda_2 + c_3 \Lambda_3$, where each
+$\Lambda_\nu = \Lambda_\nu(\ell, P_k; \alpha)$ is a rational function of $\alpha$.
+\begin{itemize}[leftmargin=2em]
+\item If $1 \le \ell < r_k$, then $(t+\ell)^3 \mid P_k(t)$, so $P_k(-\ell) = 0$ and the quotient
+$q_{\ell,k}(t) = P_k(t)/(t+\ell)$ still satisfies $q_{\ell,k}(-s) = q_{\ell,k}'(-s) = 0$ for
+$0 \le s < r_k$. By the power series criterion above, each $\Lambda_\nu$ is $O(\alpha^{r_k})$.
+
+\item If $\ell \ge r_k$, set $z = 1/\alpha$ and analytically continue along the negative real ray
+$z = -R \to -\infty$. Writing $f(w) = M_0(P_k)|_{\alpha=1/w}$, $f_1(w) = M_0(P_k')|_{\alpha=1/w}$,
+and $g(w) = M_1(P_k)|_{\alpha=1/w}$---all of which satisfy $O(|w|^{-r_k})$ as $w \to -\infty$---one
+verifies by differentiating $z^\ell \Lambda_\nu(\ell, P_k; 1/z)$ that
+\begin{align*}
+  \Lambda_1(\ell, P_k; 1/z)
+  &= z^{-\ell} \int_0^z w^{\ell-1} f(w)\, dw - z^{-\ell} P_k(-\ell)\Li_1(z), \\
+  \Lambda_2(\ell, P_k; 1/z)
+  &= z^{-\ell} \int_0^z \frac{dv}{v} \int_0^v w^{\ell-1} f(w)\, dw
+     - z^{-\ell} \int_0^z w^{\ell-1} f_1(w)\, dw - z^{-\ell} P_k(-\ell)\Li_2(z), \\
+  \Lambda_3(\ell, P_k; 1/z)
+  &= \bigl(H_\ell + \Li_1(z)\bigr) z^{-\ell} \int_0^z w^{\ell-1} f(w)\, dw \\
+  &\qquad - z^{-\ell} \int_0^z w^{\ell-1} \bigl(g(w) + \Li_1(w) f(w)\bigr)\, dw
+     - z^{-\ell} P_k(-\ell)\,\frac{1}{2}\Li_1(z)^2.
+\end{align*}
+Splitting $\int_0^{-R} = \int_0^{-1} + \int_{-1}^{-R}$, every integral term is
+$O\bigl(R^{\ell - r_k}(\log R)^2\bigr)$, while $P_k(-\ell)\cdot\mathrm{polylog}(-R) = O\bigl((\log R)^2\bigr)$.
+Multiplying by $R^{-\ell}$ gives $\Lambda_\nu(\ell, P_k; -1/R) = O\bigl(R^{-r_k}(\log R)^2\bigr)$
+as $R \to \infty$. Since $\Lambda_\nu$ is a rational function of $\alpha$, it follows that
+$\ord_{\alpha=0} \Lambda_\nu \ge r_k$.
+\end{itemize}
+Thus every entry in column $k$ of $M_S(\alpha)$ vanishes to order at least $r_k$ at $\alpha = 0$,
+and multilinearity of the determinant gives $\ord_{\alpha=0} \det M_S(\alpha) \ge \sum_{k=0}^{m-1} r_k$.
+\end{proof}
+
+\begin{remark}
+In the Lean~4 formalisation (Section~\ref{sec:lean}), Lemma~\ref{lem:alphaadic} is proved by an
+even more direct, purely algebraic argument inside $\Q[[\alpha]]$: partial-fraction telescoping
+cancels the coefficients $[\alpha^s] N_\ell(P_k; 0)$ for all $s < r_k$ without analytic
+continuation.
+\end{remark}
+
+When $\alpha \ne 2$, the factor $\alpha - 1$ is not a unit, so we must also control the poles of
+$\det M_S(\alpha)$ at $\alpha = 1$.
+
+\begin{lemma}[$(\alpha-1)$-adic poles; needed only for $\alpha \ne 2$]\label{lem:dvr}
+Treat $\alpha$ as an indeterminate and let $z = \alpha - 1$ be a uniformiser of the discrete
+valuation ring $\mathcal O = \Q[[z]]$. For all $1 \le m \le K$ \textup{(}$c = K - m$,
+$\kappa = K/m$\textup{)} and every maximal row-submatrix $M_S$ of $\mathcal P_{m,K}$,
+\[
+  v_{\alpha-1}\bigl(\det M_S(\alpha)\bigr)
+  \;\ge\; -E_{\alpha-1}(m, K)
+  = -\sum_{i=0}^{m-1} (m - 1 - i - \rho_i)_+
+  = -\theta_{\alpha-1}(\kappa)\, m^2 + O(m),
+\]
+where $\rho_i = i$ for $0 \le i < c$, $\rho_i = c + \lfloor (i-c)/2 \rfloor$ for $c \le i < m$, and
+\[
+  \theta_{\alpha-1}(\kappa) = \begin{cases}
+    \dfrac{1 - (\kappa-1) + (\kappa-1)^2}{3}, & 1 \le \kappa \le \frac{3}{2}, \\[8pt]
+    \dfrac{1}{4}, & \kappa \ge \frac{3}{2}.
+  \end{cases}
+\]
+\end{lemma}
+
+\begin{proof}
+Write $L(y) = -\log(1-y) \in \Q[[y]]$. Every row of $A_m$ has entries in $\mathcal O$. For row $j$
+of $B_m$, set $S = j + c$ and form the generating series $\Phi_j(w) = \sum_{k \ge 0} (B_m)_{j,k} w^k$.
+We assemble the ingredients
+\begin{gather*}
+  q_\ell\bigl((1+w)^t\bigr) = (1+w)^{-\ell} \int_0^w (1+v)^{\ell-1+t}\, dv,
+  \qquad
+  \sum_{\ell=1}^{S+1} (-1)^{\ell-1} \binom{S}{\ell-1} \biggl(\frac{1+v}{1+w}\biggr)^{\ell}
+  = \frac{(1+v)(w-v)^S}{(1+w)^{S+1}}, \\
+  M_0\bigl((1+v)^t\bigr) = \frac{1+v}{z-v}, \qquad
+  M_1\bigl((1+v)^t\bigr) = \frac{1+v}{z-v} L\Bigl(\frac{v}{z}\Bigr), \qquad
+  M_0\Bigl(\frac{d}{dt}(1+v)^t\Bigr) = \frac{(1+v)\log(1+v)}{z-v}.
+\end{gather*}
+Expanding the integrand around $v = z$ and integrating the $M_1$-remainder by parts once produces
+the decomposition
+\[
+  \Phi_j(w) = a_j(w, z) + b_j(w, z)\, L\Bigl(\frac{w}{z}\Bigr)
+              + d_j(w, z)\,\frac{1}{2} L\Bigl(\frac{w}{z}\Bigr)^2,
+  \qquad
+  d_j(w, z) = -c_3 (1+z)\frac{(w-z)^{j+c}}{(1+w)^{j+c+1}},
+\]
+where $a_j, b_j \in \mathcal O[[w]]$ and $d_j \in (w-z)^c \mathcal O[[w, z]]$ (with $b = d = 0$ on
+rows of $A_m$). Expand $b_j = \sum_{s \ge 0} \beta_{j,s}(z)(w-z)^s$ and
+$d_j = \sum_{s \ge c} \delta_{j,s}(z)(w-z)^s$. By homogeneity in $(w, z)$,
+\[
+  v_z\Bigl([w^k]\,(w-z)^s L(w/z)^\nu\Bigr) \ge -(k - s)_+ \qquad (\nu = 1, 2).
+\]
+Over the discrete valuation ring $\mathcal O$, we may left-multiply $M_S$ by a unimodular matrix
+$U \in \mathrm{GL}_m(\mathcal O)$ to triangularise the sequence of coefficient vectors
+\[
+  \bigl(\beta_{j,0},\; \dots,\; \beta_{j,c-1},\; (\beta_{j,c}, \delta_{j,c}),\;
+  (\beta_{j,c+1}, \delta_{j,c+1}),\; \dots\bigr),
+\]
+imposing one linear constraint per index $s < c$ and two constraints per index $s \ge c$. After
+this row reduction, row $i$ of $U M_S$ vanishes for all $s < \rho_i$, whence
+$v_z\bigl((U M_S)_{i,k}\bigr) \ge -(k - \rho_i)_+$. Applying the rearrangement inequality to the
+Leibniz expansion of $\det(U M_S)$ gives
+$\max_{\pi \in S_m} \sum_{i=0}^{m-1} (\pi(i) - \rho_i)_+ = \sum_{i=0}^{m-1} (m - 1 - i - \rho_i)_+$,
+and evaluating the Riemann sum yields $\theta_{\alpha-1}(\kappa)$.
+\end{proof}
+
+We now combine the local bounds at all primes to estimate the covolume of $\Lambda_{m,K}$.
+
+\begin{lemma}[Prime clearing and primal covolume]\label{lem:covol}
+Let $1 \le m < K$ with $\kappa = K/m \in [1, \frac{3}{2}]$, and set $R = |\alpha|$,
+$R_1 = |\alpha - 1|$. Define
+\[
+  D_{\mathrm{rat}}(m, K)
+  = \prod_{p \le \sqrt{K}} p^{2m \lfloor \log_p K \rfloor}
+    \prod_{\sqrt{K} < p \le K} p^{e_p(m, K)},
+\]
+where $B_p = \min\bigl(m, (K - p + 1)_+\bigr)$ and
+\[
+  e_p(m, K) = \min_{q \in \{0, 1, 2\}} \Biggl(2 B_p + q(m - B_p)
+  + \sum_{k=0}^{m-1} \max\Bigl(0,\; \min\bigl(2, \lfloor k/p \rfloor\bigr) - q\Bigr)\Biggr).
+\]
+Then:
+\begin{enumerate}[label=\textup{(\arabic*)}]
+\item There is an explicit constant $C_{\mathrm{bad}}(\alpha) \ge 1$ accounting for the finitely
+many primes dividing $\Nm(\alpha(\alpha-1))$ such that
+\[
+  \bigl[\OK^m : \Lambda_{m,K}\bigr]
+  \;\le\; \Bigl(D_{\mathrm{rat}}(m, K)\, C_{\mathrm{bad}}(\alpha)^{2m\log K}\,
+          R_1^{E_{\alpha-1}(m, K)}\, R^{-V_\alpha(m)}\Bigr)^{[\KK:\Q]}.
+\]
+At $\alpha = 2$, the covolume simplifies explicitly to
+\[
+  \covol\bigl(\Lambda_{m,K}(2)\bigr) \;\le\; D_m(2)
+  = 2^{2m \lfloor \log_2 K \rfloor - V_\alpha(m)}
+    \prod_{3 \le p \le \sqrt{K}} p^{2m \lfloor \log_p K \rfloor}
+    \prod_{\sqrt{K} < p \le K} p^{e_p(m, K)}.
+\]
+
+\item By the prime number theorem,
+\[
+  \limsup_{m \to \infty} \frac{\log |D_m(\alpha)|}{m^2}
+  \;\le\; c_{\mathrm{den}}(R, R_1, \kappa)
+  = \Bigl(\frac{7}{12}\kappa^2 + \frac{3}{4}\Bigr)
+    + \theta_{\alpha-1}(\kappa)\log R_1 - \frac{1}{6}\log R.
+\]
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) Consider first a prime ideal $\mathfrak q$ lying over a rational prime $p > \sqrt{K}$ with
+$\mathfrak q \nmid \alpha(\alpha-1)$. Then $x = (\alpha-1)^{-1} \in \mathcal O_{\KK,\mathfrak q}$,
+so $A_m(\alpha)$ is $\mathfrak q$-integral. Every row $j$ of $B_m(\alpha)$ with $j < p - 1 - c$
+involves only indices $\ell < p$. Because $p^2 > K$, each integer $u \le K$ and each denominator
+of $H_r$ ($r < K$) is divisible by $p$ at most once; moreover, a pole of order $2$ in column $k$
+requires both $p \mid u$ and $r \ge p$, which forces $k \ge 2p$. Hence these rows satisfy
+$v_{\mathfrak q}\bigl((B_m)_{j,k}\bigr) \ge -\min(2, \lfloor k/p \rfloor)\, e(\mathfrak q/p)$.
+The remaining at most $B_p$ rows of $B_m$ have $v_{\mathfrak q} \ge -2\, e(\mathfrak q/p)$. For
+any choice of $q \in \{0,1,2\}$, multiplying those bad rows of $M_S$ by $p^2$, all other rows by
+$p^q$, and column $k$ by $p^{\max(0, \min(2, \lfloor k/p \rfloor) - q)}$ makes $M_S$ completely
+$\mathfrak q$-integral. Taking determinants gives $v_{\mathfrak q}(\det M_S) \ge -e_p(m, K)\, e(\mathfrak q/p)$.
+Small primes $p \le \sqrt{K}$ contribute at most $p^{2m \lfloor \log_p K \rfloor}$ since
+$d_K^2 B_m$ is integral at such primes.
+
+For the finitely many prime ideals $\mathfrak q \mid \alpha(\alpha-1)$, treat $a$ as an
+indeterminate over the principal ideal domain $\mathcal O_{\KK,\mathfrak q}$. By
+Lemmas~\ref{lem:alphaadic} and \ref{lem:dvr}, the rational function
+\[
+  Q_S(a) = d_K^{2m}\, a^{-V_\alpha(m)}\, (a-1)^{E_{\alpha-1}(m,K)} \det M_S(a)
+\]
+has no pole at $a = 0$ or $a = 1$. Since
+$d_K^{2m} (a-1)^{\binom{m}{2}} \det M_S(a) \in \mathcal O_{\KK,\mathfrak q}[a]$ and both $a$ and
+$a - 1$ are monic, Gauss's lemma implies $Q_S(a) \in \mathcal O_{\KK,\mathfrak q}[a]$.
+Specialising $a \mapsto \alpha$ gives
+\[
+  v_{\mathfrak q}\bigl(\det M_S(\alpha)\bigr)
+  \;\ge\; V_\alpha(m)\, v_{\mathfrak q}(\alpha)
+          - E_{\alpha-1}(m, K)\, v_{\mathfrak q}(\alpha - 1)
+          - 2m\, v_{\mathfrak q}(d_K).
+\]
+Multiplying over all prime ideals $\mathfrak q$ and applying the product formula
+$\prod_{\mathfrak q} \Nm(\mathfrak q)^{v_{\mathfrak q}(\beta)} = |\beta|^{[\KK:\Q]}$ proves~(1).
+
+(2) Putting $u = p/m \in (0, \kappa]$ (with $1 \le \kappa \le \frac{3}{2}$), evaluating
+$\min_{q \in \{0, 1, 2\}}$ in the definition of $e_p(m, K)$ gives a continuous, non-increasing,
+piecewise-linear function of $u$ over five ranges:
+\[
+  \frac{e_p(m, K)}{m} = \begin{cases}
+    2, & 0 < u \le \frac{\kappa}{3} \quad (q = 2), \\
+    \kappa + 2 - 3u, & \frac{\kappa}{3} \le u \le \frac{1}{2} \quad (q = 1), \\
+    \kappa + 1 - u, & \frac{1}{2} \le u \le \frac{\kappa}{2} \quad (q = 1), \\
+    2\kappa + 1 - 3u, & \frac{\kappa}{2} \le u \le 1 \quad (q = 0), \\
+    2(\kappa - u), & 1 \le u \le \kappa \quad (q = 0),
+  \end{cases}
+\]
+up to $O(1/m)$. Integrating this profile over $[0, \kappa]$ yields $\frac{7}{12}\kappa^2 + \frac{3}{4}$.
+By the prime number theorem (via Abel summation against Chebyshev's function $\theta(x) \sim x$),
+$\frac{1}{m^2} \log D_{\mathrm{rat}}(m, K) \to \frac{7}{12}\kappa^2 + \frac{3}{4}$, while the
+small-prime contribution is $O(K^{1/2} m \log K) = o(m^2)$. Combining this with
+Lemmas~\ref{lem:alphaadic} and \ref{lem:dvr} yields~(2).
+\end{proof}
+
+%======================================================================
+\section{Real-axis analytic bounds}\label{sec:analytic}
+%======================================================================
+
+We now bound $|\det \N^{(K)}_m(\alpha; \XiVal(\alpha))|$ from above. The key step is an exact
+operator factorisation of $\mathcal H^{(K)}(\XiVal(\alpha))$ that isolates the unbounded harmonic
+numbers inside the bounded discrete Hilbert operator.
+
+\begin{lemma}[Operator factorisation]\label{lem:WKB}
+For $1 \le m < K$ and $|\alpha| > 1$, on the Hilbert space $\ell^2(\Z_{\ge 1}) \oplus \ell^2(\Z_{\ge 1})$
+we have the factorisation
+\[
+  \mathcal H^{(K)}\bigl(\XiVal(\alpha)\bigr) = W_K\, \Kop\, B(\alpha),
+\]
+where the operators $W_K \colon \ell^2 \oplus \ell^2 \to \C^m$,
+$B(\alpha) \colon \C^m \to \ell^2 \oplus \ell^2$, and
+$\Kop \colon \ell^2 \oplus \ell^2 \to \ell^2 \oplus \ell^2$ have entries
+\begin{align*}
+  (W_K)_{i,(n,0)} &= \frac{n^i}{D_K(n)}, &
+  (W_K)_{i,(n,1)} &= -\frac{d}{dn}\frac{n^i}{D_K(n)}, \\
+  B_{(r,0),k} &= \alpha^{-r}\binom{r}{k}, &
+  B_{(r,1),k} &= \alpha^{-r}\frac{d}{dt}\binom{t}{k}\bigg|_{t=r},
+\end{align*}
+and
+\[
+  \Kop = \begin{pmatrix}
+    (c_1 + c_3 L_\alpha) I + c_3 \Hilb & -c_2 I \\
+    (c_2 - c_3) I & 0
+  \end{pmatrix},
+  \qquad
+  \Hilb_{n,r} = \begin{cases} \dfrac{1}{n - r}, & n \ne r, \\[6pt] 0, & n = r. \end{cases}
+\]
+By Hilbert's inequality \cite[\S 9.1]{HLP1934}, the discrete Hilbert matrix satisfies
+$\|\Hilb\| = \pi$, so
+\[
+  \|\Kop\| \;\le\; |c_1 + c_3 L_\alpha| + \pi |c_3| + |c_2| + |c_2 - c_3| = O(H),
+\]
+and consequently
+\[
+  \bigl|\det \N^{(K)}(\XiVal(\alpha))\bigr|
+  \;\le\; \|\Kop\|^m \Biggl(\prod_{j=0}^{m-1} (j+c)!\Biggr)
+          \sqrt{\det(W_K W_K^*)}\sqrt{\det(B^* B)}.
+\]
+\end{lemma}
+
+\begin{proof}
+For each $0 \le i < m$ and integer $n \ge 1$, integrate the meromorphic function
+\[
+  f(z) = \frac{z^i \bigl(\psi(1-z) + \gamma\bigr)}{D_K(z)(n - z)}
+\]
+around the circles $|z| = R + \frac{1}{2}$ as $R \to \infty$, where $\psi$ is the digamma function
+and $\gamma$ is Euler's constant. Since $i - K - 1 \le -2$, the contour integral vanishes in the
+limit. Using the Laurent expansion $\psi(1-z) + \gamma = \frac{1}{z-n} + H_{n-1} + O(z-n)$ at
+$z = n$ and $\psi(1+\ell) + \gamma = H_\ell$ at $z = -\ell$, the residue theorem yields
+\[
+  \sum_{\ell=1}^{K} \frac{(-\ell)^i}{D_K'(-\ell)} \frac{H_\ell}{n + \ell}
+  = \frac{d}{dn}\frac{n^i}{D_K(n)} + H_{n-1}\frac{n^i}{D_K(n)}
+    - \sum_{\substack{r \ge 1 \\ r \ne n}} \frac{r^i}{D_K(r)(n - r)}.
+\]
+Combining this identity with the partial-fraction identities
+\[
+  \sum_{\ell=1}^{K} \frac{(-\ell)^i}{D_K'(-\ell)}\frac{1}{n+\ell} = \frac{n^i}{D_K(n)},
+  \qquad
+  \sum_{\ell=1}^{K} \frac{(-\ell)^i}{D_K'(-\ell)}\frac{1}{(n+\ell)^2} = -\frac{d}{dn}\frac{n^i}{D_K(n)},
+\]
+and substituting into Lemma~\ref{lem:series} cancels the unbounded $H_{n-1}$ terms identically.
+Reindexing the resulting bilinear sum gives $\mathcal H^{(K)}(\XiVal(\alpha)) = W_K \Kop B(\alpha)$.
+The determinant inequality then follows from Lemma~\ref{lem:linking}(1), the Cauchy--Binet formula,
+and submultiplicativity of singular values \cite{Horn1950,HornJohnson2013}.
+\end{proof}
+
+To evaluate the exponential decay of $\sqrt{\det(W_K W_K^*)}$ and $\sqrt{\det(B^* B)}$, we turn
+to logarithmic potential theory \cite{SaffTotik1997}. For $\kappa > 1$ and $R > 1$, define two
+external potentials on $[0, \infty)$ by
+\[
+  V_W^{(\kappa)}(y) = (y + \kappa)\log(y + \kappa) - y\log y - \kappa,
+  \qquad
+  V_B^{(R)}(y) = y\log R,
+\]
+and set
+\[
+  s_N(\kappa) = \biggl[\frac{u^2}{2}\log u - \frac{3}{4}u^2\biggr]_{\kappa-1}^{\kappa}.
+\]
+For any compactly supported probability measure $\rho$ on $[0, \infty)$ of finite logarithmic
+energy and any Lagrange multiplier $\mu \in \R$, define its logarithmic potential, logarithmic
+energy, and dual (Frostman) functional by
+\[
+  U_\rho(y) = \int_0^\infty \log|y - x|\, d\rho(x),
+  \qquad
+  I(\rho) = \int_0^\infty U_\rho(y)\, d\rho(y),
+\]
+and
+\[
+  \mathcal D_2(V; \rho, \mu)
+  = -\frac{1}{2} I(\rho) + \mu + 2 \int_0^\infty \bigl(U_\rho(y) - V(y) - \mu\bigr)_+\, dy.
+\]
+
+\begin{lemma}[Logarithmic-potential bound via duality]\label{lem:loggas}
+For any compactly supported probability measures $\rho_W, \rho_B$ on $[0, \infty)$ of finite
+logarithmic energy and any real multipliers $\mu_W, \mu_B \in \R$,
+\[
+  \limsup_{m \to \infty} \frac{\log \bigl|\det \N^{(K)}(\XiVal(\alpha))\bigr|}{m^2}
+  \;\le\;
+  \underbrace{s_N(\kappa) + \mathcal D_2\bigl(V_W^{(\kappa)}; \rho_W, \mu_W\bigr)}_{E_W(\kappa)}
+  \;+\;
+  \underbrace{\frac{3}{4} + \mathcal D_2\bigl(V_B^{(R)}; \rho_B, \mu_B\bigr)}_{E_B(R)}.
+\]
+\end{lemma}
+
+\begin{proof}
+Apply Cauchy--Binet to $\det(W_K W_K^*)$ and $\det(B^* B)$ over $m$-element subsets of
+$\Z_{\ge 1} \times \{0, 1\}$. Each integer site $n \ge 1$ appears with multiplicity
+$c_n \in \{0, 1, 2\}$. Inserting compensating weights $n_a^{-4} n_a^{4}$ bounds the Cauchy--Binet
+sum by $(2\zeta(4))^m$ times the supremum over a single non-decreasing tuple
+$n_1 \le \dots \le n_m$ with $c_n \le 2$, up to an $O(m \log m)$ error.
+
+For any doubly occupied site, column operations produce a confluent Vandermonde pair
+$(n^i, -i n^{i-1})$ divided by $D_K(n)$; for singly occupied derivative columns, Cauchy's
+integral formula on a polydisc of radius $1/m$ bounds the derivatives by
+$e^{O(m \log m)} |V(\mathbf n)|$, where $V(\mathbf n) = \prod_{a < b} (n_b - n_a)$ is the
+Vandermonde product. Passing to rescaled coordinates $y_a = n_a / m$, Stirling's formula cancels
+all $m^2 \log m$ terms among $\prod_{j < m} (j+c)!$, $\prod_a D_K(n_a)^{-1}$, $V(\mathbf n)$, and
+$\prod_{k < m} (k!)^{-1}$, leaving $s_N(\kappa)$ and $\frac{3}{4}$ together with two discrete
+logarithmic energies in the external fields $V_W^{(\kappa)}$ and $V_B^{(R)}$.
+
+Finally, smear each atom $\frac{1}{m}\delta_{y_a}$ uniformly over an interval of length $1/m$.
+Because $c_n \le 2$, the smeared probability measure $\sigma$ has density bounded above by $2$.
+Since $V_B^{(R)}$ is linear and $V_W^{(\kappa)}$ is concave on $[0, \infty)$, Jensen's inequality
+gives $-\frac{1}{m}\sum_a V(y_a) \le -\int V\, d\sigma$. Because the signed measure $\sigma - \rho$
+has total mass zero, its logarithmic energy is non-positive \cite[Lemma~I.1.8]{SaffTotik1997},
+i.e., $I(\sigma - \rho) \le 0$. Expanding $I(\sigma) = I(\rho) + 2\int U_\rho\, d(\sigma - \rho) + I(\sigma - \rho)$
+and using $0 \le d\sigma/dy \le 2$ gives
+\[
+  \frac{1}{2} I(\sigma) - \int_0^\infty V\, d\sigma
+  \;\le\; -\frac{1}{2} I(\rho) + \mu + \int_0^\infty \bigl(U_\rho(y) - V(y) - \mu\bigr)\, d\sigma(y)
+  \;\le\; \mathcal D_2(V; \rho, \mu),
+\]
+completing the proof.
+\end{proof}
+
+\medskip\noindent\textbf{Exact evaluation of the dual functional.}
+
+For a piecewise-constant rational probability density $\rho_0$ supported on $[0, Y_0]$, the bound
+of Lemma~\ref{lem:loggas} is evaluated with zero discretisation error:
+\begin{enumerate}[leftmargin=2em, label=\textup{(\roman*)}]
+\item The self-energy $I(\rho_0)$ is a finite rational linear combination of values of
+$g(u) = \frac{1}{2} u^2 (\log |u| - \frac{3}{2})$.
+
+\item On each subinterval $[a, b] \subset [0, Y_0]$, decompose $U_{\rho_0} = U_{\mathrm{loc}} + U_{\mathrm{ext}}$,
+where $U_{\mathrm{loc}}$ is the contribution from $[a, b]$ itself and $U_{\mathrm{ext}}$ comes from
+outside $[a, b]$. Since $U_{\mathrm{loc}}$ is convex (hence bounded above by its chord),
+$U_{\mathrm{ext}}$ is concave (hence bounded above by its midpoint tangent), and $-V$ is convex
+(bounded above by its chord), we obtain an explicit affine majorant for $U_{\rho_0} - V - \mu$ on
+$[a, b]$, whose positive part integrates in closed form.
+
+\item On the tail $[Y_0, \infty)$, every point satisfies $U_{\rho_0}(y) \le \log y$, and
+$\log y - V(y)$ is strictly decreasing for $y > 1/\log R$ (in the $V_B$ case) or
+$y > \kappa^2 / (2(\kappa - 1))$ (in the $V_W$ case). Hence the single endpoint inequality
+$\log Y_0 - V(Y_0) - \mu \le 0$ ensures that the tail contributes nothing to the penalty
+integral.
+\end{enumerate}
+
+Using this criterion, a single monotonicity check handles all large bases simultaneously.
+
+\begin{lemma}[Monotonicity in $|\alpha|$]\label{lem:mono}
+Set $F_\kappa(R) = E_W(\kappa) + E_B(R) + c_{\mathrm{den}}(R, R+1, \kappa)$. Because every
+probability measure $\nu$ on $[0, \infty)$ of density at most $2$ satisfies
+$\int_0^\infty y\, d\nu(y) \ge \frac{1}{4}$ and $\theta_{\alpha-1}(\kappa) \le \frac{1}{3}$ by
+Lemma~\ref{lem:dvr}, we have
+\[
+  \frac{d F_\kappa}{dR} \;\le\; -\frac{5}{12 R} + \frac{1/3}{R+1} \;<\; -\frac{1}{12 R} \;<\; 0.
+\]
+Evaluating $\mathcal D_2$ on explicit piecewise-constant rational measures at $R = 3.35$ shows $F_\kappa(3.35) < 0$ for the three ratios
+$\kappa \in \{\frac{5}{4}, \frac{6}{5}, \frac{7}{6}\}$ corresponding to the shapes
+$(4,5), (5,6), (6,7)$ of Lemma~\ref{lem:resultants}(2). Consequently, every algebraic integer
+$\alpha$ with $|\alpha| \ge 3.35$ satisfies $c_{\mathrm{den}} + E_W + E_B < 0$ for all three shapes.
+\end{lemma}
+
+%======================================================================
+\section{Non-vanishing modulo $p$}\label{sec:modp}
+%======================================================================
+
+To guarantee that $\det \N^{(K)}_m(\alpha; u/v) \ne 0$ for an arbitrary nonzero coefficient vector
+$(c_2, c_3)$, we choose $(m, K) = (m_0 p, K_0 p)$ to be prime multiples of a fixed small shape
+$(m_0, K_0)$ and analyse $p^2 \mathcal M^{(K_0 p)}_{m_0 p}$ modulo a split prime ideal $\mathfrak p$
+above $p$.
+
+\begin{lemma}[Block diagonalisation modulo $p$]\label{lem:lucas}
+Fix integers $1 \le m_0 < K_0$, $\alpha \in \OK$ with $|\alpha| > 1$, $(c_1, c_2, c_3) \in \OK^3$,
+and $u/v \in \KK$. Let $\mathfrak p$ be a prime ideal of $\OK$ lying over a rational prime
+$p > K_0$ such that $\mathfrak p \nmid \alpha(\alpha - 1)$, $\OK/\mathfrak p \cong \mathbb F_p$,
+and $v_{\mathfrak p}(u/v) \ge -1$. Set $m = m_0 p$ and $K = K_0 p$.
+
+Then $p^2 \mathcal M^{(K_0 p)}_{m_0 p}(\alpha; c; u/v)$ is $\mathfrak p$-integral and satisfies the
+congruence
+\begin{multline*}
+  p^2 \mathcal M^{(K_0 p)}_{m_0 p}
+  \equiv (V_p^{\mathsf T} \otimes I_{m_0})\,
+  \diag\Bigl(\alpha B^{(1)},\, \alpha^2 B^{(1)},\, \dots,\, \alpha^{p-1} B^{(1)},\;
+  \mathcal M^{(K_0)}_{m_0}(\alpha; 0, c_2, c_3; 0)\Bigr)\,
+  (V_p \otimes I_{m_0}) \pmod{\mathfrak p},
+\end{multline*}
+where $(V_p)_{\ell_0, i_0} = \binom{p - \ell_0}{i_0} \bmod p$ has $\det V_p = \pm 1$, and
+$B^{(1)} = B^{(1)}_{m_0, K_0}(\alpha; c_2, c_3)$ is the $m_0 \times m_0$ matrix obtained from the
+definition of $\mathcal M^{(K_0)}_{m_0}$ by replacing $\ell \in \{1, \dots, K_0\}$ with
+$\ell_1 \in \{0, \dots, K_0 - 1\}$, $M_0\bigl(\binom{t}{r_1}\bigr)$ with $x^{r_1 + 1}$,
+$M_1\bigl(\binom{t}{r_1}\bigr)$ with $H_{r_1} x^{r_1 + 1}$, and the row weight with
+$\binom{K_0 - 1}{\ell_1}\binom{-(\ell_1+1)}{i_1}$. In particular, $B^{(1)}$ is independent of $p$, $c_1$,
+and $u/v$. Consequently,
+\[
+  \det\bigl(p^2 \mathcal M^{(K_0 p)}_{m_0 p}\bigr)
+  \;\equiv\; \alpha^{m_0 p(p-1)/2} \bigl(\det B^{(1)}\bigr)^{p-1}
+             \det \mathcal M^{(K_0)}_{m_0}(\alpha; 0, c_2, c_3; 0) \pmod{\mathfrak p}.
+\]
+\end{lemma}
+
+\begin{proof}
+Write the indices in base $p$ as $i = i_1 p + i_0$, $k = k_1 p + k_0$, and $\ell = \ell_1 p + \ell_0$
+with $0 \le i_0, k_0 < p$ and $1 \le \ell_0 \le p$. Because $K = K_0 p < p^2$, every term
+involving $c_1$ or $u/v$ has $\mathfrak p$-adic valuation at least $-1$ and vanishes modulo
+$\mathfrak p$ after multiplication by $p^2$. The only contributions that survive at order $p^{-2}$
+are those with $n = n_1 p$ in $T(\ell)$ and $u = u_1 p$ paired with the simple $p^{-1}$ poles of
+$H_\ell$, $M_1$, and $M_0(q_\ell')$.
+
+Applying Lucas's theorem \cite{Lucas1878} to the binomial coefficients
+$\binom{K_0 p - 1}{\ell - 1}$, $\binom{-\ell}{i_1 p + i_0}$, and
+$\binom{-\ell}{k_1 p + k_0 - u_1 p}$ decouples the low-order digits from the high-order digits and
+factors the $\ell_0$-sum into $(V_p^{\mathsf T} \otimes I_{m_0})\,\diag(B^{(\ell_0)})\,(V_p \otimes I_{m_0})$.
+For $\ell_0 = p$, the resulting block is congruent to $\mathcal M^{(K_0)}_{m_0}(\alpha; 0, c_2, c_3; 0)$.
+For $1 \le \ell_0 < p$, the binomial identity
+\[
+  \sum_{r_0 = p - \ell_0}^{p - 1} \binom{\ell_0 - 1}{p - 1 - r_0} (x^{r_0} + x^{r_0 + 1})
+  = x^{p - \ell_0}(1 + x)^{\ell_0} = x^p \alpha^{\ell_0}
+\]
+together with Fermat's congruence $x^p \equiv x \pmod{\mathfrak p}$ (which uses
+$\OK/\mathfrak p \cong \mathbb F_p$) gives $B^{(\ell_0)} \equiv \alpha^{\ell_0} B^{(1)} \pmod{\mathfrak p}$.
+Taking determinants yields the stated congruence.
+\end{proof}
+
+\begin{remark}
+When $\KK$ is imaginary quadratic of discriminant $\mathfrak d < 0$, the condition
+$\OK/\mathfrak p \cong \mathbb F_p$ requires $p$ to split in $\KK$, i.e.,
+$\bigl(\frac{\mathfrak d}{p}\bigr) = +1$; such primes have natural density $\frac{1}{2}$ by
+Dirichlet's theorem. When $\KK = \Q$, every prime $p > K_0$ not dividing $\alpha(\alpha-1)$
+qualifies.
+\end{remark}
+
+Let $P_{m_0, K_0}(\alpha; c_2, c_3)$ and $Q_{m_0, K_0}(\alpha; c_2, c_3)$ denote the primitive
+homogeneous polynomials of degree $m_0$ in $(c_2, c_3)$ proportional to
+$\det \mathcal M^{(K_0)}_{m_0}(\alpha; 0, c_2, c_3; 0)$ and $\det B^{(1)}_{m_0, K_0}(\alpha; c_2, c_3)$,
+respectively, and set $R_{m_0, K_0} = P_{m_0, K_0} Q_{m_0, K_0}$. For a given $\alpha$, showing
+that at least one of two (or three) shapes has non-vanishing determinant modulo $\mathfrak p$ comes
+down to verifying that their polynomials $R_{m_0, K_0}$ have no common zero.
+
+\begin{lemma}[Coprimality of reduced block determinants]\label{lem:resultants}
+\leavevmode
+\begin{enumerate}[label=\textup{(\arabic*)}]
+\item \emph{The case $\alpha = 2$.} Writing $t = c_3 / c_2$, the dehomogenised polynomials in
+$\Z[t]$ satisfy $\deg R_{5,6} = 10$, $\deg R_{6,7} = 12$, and $\deg R_{7,8} = 14$, all with nonzero
+coefficient at $(c_2, c_3) = (0, 1)$. Moreover, the resultants $\Res_t(R_{5,6}, R_{6,7})$ and
+$\Res_t(R_{6,7}, R_{7,8})$ are nonzero integers \textup{(}of $509$ and $871$ decimal digits,
+respectively\textup{)}. In addition, $R^{\mathrm{hom}}_{7,8}(c_2, c_3) \ne 0$ at
+$(1, 1), (6, 7), (1, 0), (0, 1)$.
+
+\item \emph{Uniformity over all $\alpha$.} Consider the three shapes $(4, 5)$, $(5, 6)$, and
+$(6, 7)$ as bivariate polynomials $\widetilde P_i(a, t), \widetilde Q_i(a, t) \in \Z[a, t]$. Both
+the gcd over $\Q[a]$ of the three leading coefficients in $t$ and, for each of the $8$ triples
+$(F_1, F_2, F_3) \in \{\widetilde P_1, \widetilde Q_1\} \times \{\widetilde P_2, \widetilde Q_2\} \times \{\widetilde P_3, \widetilde Q_3\}$,
+the gcd of the three pairwise resultants $\Res_t(F_i, F_j)$ equal $1$. This is established by
+reduction modulo the four primes $10^9 + 7$, $10^9 + 9$, $10^9 + 21$, and $10^9 + 33$, none of
+which divides the exact integer leading coefficients of $\operatorname{lc}_t(R_1)$ or of the four
+resultants $\Res_t(\widetilde P_1, \widetilde P_2)$, $\Res_t(\widetilde P_1, \widetilde Q_2)$,
+$\Res_t(\widetilde Q_1, \widetilde P_2)$, $\Res_t(\widetilde Q_1, \widetilde Q_2)$ \textup{(}which
+have $a$-degrees $20, 82, 73, 77, 64$, strictly smaller than the naive Sylvester bounds\textup{)}.
+Hence for every $\alpha \in \C \setminus \{0, 1\}$, the three forms $R_{4,5}, R_{5,6}, R_{6,7}$
+have no common zero in $\mathbb P^1(\C)$, and there exists an explicit integer $M(\alpha) > 0$
+such that for every split prime $p > M(\alpha)$ with $\mathfrak p \nmid (c_2, c_3)$, at least one
+of these three shapes does not vanish modulo $\mathfrak p$.
+
+\item \emph{Small orbits.} For each of the $113$ conjugacy orbits with $2 \le \Nm(\alpha) \le 12$,
+there exist two shapes $(m_1, K_1)$ and $(m_2, K_2)$ satisfying
+$\gcd_{\mathbb F_p[t]}(R_{m_1, K_1}, R_{m_2, K_2}) = 1$ at both $\mathfrak p$ and $\bar{\mathfrak p}$
+for an explicit split prime $p > 2 \cdot 10^6$.
+\end{enumerate}
+\end{lemma}
+
+In practice, coprimality in $\Z[t]$ is recorded via explicit B\'ezout identities
+$U R_{6,7} + V R_{7,8} = C \in \Z \setminus \{0\}$ with $U, V \in \Z[t]$, which are checked
+directly by polynomial multiplication without computing large Sylvester determinants.
+
+%======================================================================
+\section{Proof of Theorem~\ref{thm:A}}\label{sec:ellipsoid}
+%======================================================================
+
+\subsection{Qualitative linear independence}
+
+We first prove the qualitative statement of Theorem~\ref{thm:A}(1). Suppose for contradiction
+that $q_0 + q_1 \log 2 + q_2 (\log 2)^2 + q_3 \pi^2 = 0$ for some nonzero integer vector
+$\mathbf q = (q_0, q_1, q_2, q_3) \in \Z^4 \setminus \{0\}$. If $q_2 = q_3 = 0$, then
+$q_0 = q_1 = 0$ by the irrationality of $\log 2$, a contradiction. Otherwise
+$(c_2, c_3) = (12 q_3, 2 q_2 + 12 q_3) \ne (0, 0)$ and $\XiVal(2) = -q_0$ by \eqref{eq:reduction}.
+
+By Lemma~\ref{lem:resultants}(1), at least one of the two shapes
+$(m_0, K_0) \in \{(6, 7), (7, 8)\}$ satisfies $R^{\mathrm{hom}}_{m_0, K_0}(c_2, c_3) \ne 0$. Fix
+such a shape, and let $p$ be a prime larger than $K_0$, all prime divisors of
+$R^{\mathrm{hom}}_{m_0, K_0}(c_2, c_3)$, and all prime divisors of the fixed rational contents of
+the small blocks. Lemma~\ref{lem:lucas} with $u/v = -q_0$ yields
+$\det \mathcal M^{(K_0 p)}_{m_0 p}(-q_0) \ne 0$, whence $\det \N^{(K_0 p)}_{m_0 p}(-q_0) \ne 0$ by
+Lemma~\ref{lem:linking}(1).
+
+Put $m = m_0 p$ and $K = K_0 p$. Because $\N(-q_0)$ maps the primal lattice $\Lambda_{m, K}$
+injectively into $\Z^m$, the product
+$\covol(\Lambda_{m, K})\, |\det \N(-q_0)| = [\Z^m : \N(-q_0)\Lambda_{m, K}]$ is a positive
+integer. Lemma~\ref{lem:covol} therefore gives the arithmetic lower bound
+\[
+  \bigl|\det \N^{(K)}_m(-q_0)\bigr|
+  \;\ge\; \exp\Bigl(-\bigl(c_{\mathrm{den}}(\kappa) + o(1)\bigr) m^2\Bigr).
+\]
+On the other hand, since $\XiVal(2) = -q_0$, Lemma~\ref{lem:loggas} applied to explicit
+piecewise-constant rational measures provides the analytic upper bound
+\[
+  \bigl|\det \N^{(K)}_m(\XiVal(2))\bigr|
+  \;\le\; \exp\Bigl(\bigl(E(\kappa) + o(1)\bigr) m^2\Bigr),
+\]
+where $E(\kappa) = E_W(\kappa) + E_B(2)$. As shown in Table~\ref{tab:a2-qual}, both shapes satisfy
+$c_{\mathrm{den}}(\kappa) + E(\kappa) < 0$, producing a contradiction for sufficiently large $p$.
+
+\begin{table}[htbp]
+\centering
+\caption{Denominator and analytic exponents at $\alpha = 2$.}
+\label{tab:a2-qual}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Shape $(m_0, K_0)$ & $c_{\mathrm{den}}(\kappa)$ & $E(\kappa)$ & $\gamma(\kappa) = -\bigl(c_{\mathrm{den}}(\kappa) + E(\kappa)\bigr)$ \\
+\midrule
+$(6, 7),\; \kappa = \frac{7}{6}$ & $1.428457$ & $-1.470771$ & $0.042314$ \\
+$(7, 8),\; \kappa = \frac{8}{7}$ & $1.396380$ & $-1.439998$ & $0.043618$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{The Minkowski ellipsoid and mixed minors}
+
+To derive effective linear-independence measures, we replace the determinant comparison by a
+Minkowski geometry-of-numbers argument \cite{Minkowski1896} on the primal lattice $\Lambda_{m,K}$.
+Write $\N = \N^{(K)}_m(\alpha; \XiVal(\alpha)) = P \Kop B(\alpha)$ where $P = U W_K$; notice that
+its zero-order entries $P_{j,(n,0)} = \frac{(j+c)!\, n!}{(n+j+c+1)!}$ are Beta integrals. Given
+parameters $\gamma', \beta'' > 0$, define the positive-definite Hermitian matrix
+\[
+  G_m = e^{2\gamma' m} \N^* \N + e^{-2\beta'' m} A_m(\alpha)^* A_m(\alpha).
+\]
+If Minkowski's convex body theorem produces a nonzero lattice point $\mathbf x \in \Lambda_{m,K}$
+satisfying $\mathbf x^* G_m \mathbf x \le m$, then setting $\mathbf q = A_m(\alpha)\mathbf x \in \OK^m$
+and $\mathbf p = -B_m(\alpha)\mathbf x \in \OK^m$ gives a simultaneous approximation vector with
+\[
+  \|\mathbf q \XiVal(\alpha) - \mathbf p\|_2 = \|\N \mathbf x\|_2 \le \sqrt{m}\, e^{-\gamma' m},
+  \qquad
+  \|\mathbf q\|_2 \le \sqrt{m}\, e^{\beta'' m}.
+\]
+Whenever $\det \N^{(K)}_m(\alpha; u/v) \ne 0$, the vector
+$\mathbf z = u\mathbf q - v\mathbf p = v \N(u/v)\mathbf x \in \OK^m$ is nonzero; picking a
+nonzero coordinate $z_r \in \OK$ yields $|z_r| = |\Nm(z_r)|^{1/[\KK:\Q]} \ge 1$ (uniformly for all
+class numbers $h_\KK \ge 1$), which forces a lower bound on $|v \XiVal(\alpha) - u|$.
+
+To control $\det G_m$, conjugate by the unimodular upper-triangular shift
+$R = \bigl(\binom{k}{r}(-c_0)^{k-r}\bigr)_{0 \le r, k < m}$ with $c_0 = \frac{1}{|\alpha|^2 - 1}$.
+Since $|\det R| = 1$, the Cauchy--Binet formula expands $\det G_m$ into mixed minors:
+\begin{equation}\label{eq:CBG}
+  \det G_m = \sum_{k=0}^{m} e^{2k \gamma' m - 2(m-k)\beta'' m}
+  \sum_{\substack{|I| = k,\; |J| = m - k}}
+  \left|\det \begin{bmatrix} (\N R)_I \\ (A_m R)_J \end{bmatrix}\right|^2,
+\end{equation}
+where $M_I$ denotes the submatrix of $M$ formed by the rows indexed by $I$.
+
+\begin{lemma}[Fischer and interlacing bound]\label{lem:fischer}
+For any index subsets $I, J \subset \{0, \dots, m-1\}$ with $|I| = k$ and $|J| = m - k$,
+\[
+  \left|\det \begin{bmatrix} (\N R)_I \\ (A_m R)_J \end{bmatrix}\right|
+  \;\le\; \|\Kop\|^k \sqrt{\det(P P^*)} \sqrt{\det(B^* B)}
+  \left(\frac{\max_{0 \le j < m} \|(A_m R)_j\|_2}{\sigma_{\min}(P)\,\sigma_{\min}(BR)}\right)^{m-k}.
+\]
+\end{lemma}
+
+\begin{proof}
+Applying Fischer's determinant inequality \cite[Theorem~7.8.5]{HornJohnson2013} to the Gram matrix
+of the stacked block matrix bounds the left-hand side by
+$\sqrt{\det\bigl((\N R)_I (\N R)_I^*\bigr)} \sqrt{\det\bigl((A_m R)_J (A_m R)_J^*\bigr)}$.
+The second factor is bounded by $\bigl(\max_j \|(A_m R)_j\|_2\bigr)^{m-k}$ via Hadamard's
+inequality. For the first factor, write $(\N R)_I = P_I \Kop (BR)$; Horn's multiplicative
+singular-value inequality \cite{Horn1950} bounds the product of its $k$ singular values by
+$\|\Kop\|^k \prod_{r=1}^k \sigma_r(P_I)\,\sigma_r(BR)$. By Cauchy interlacing
+$\sigma_r(P_I) \le \sigma_r(P)$, so completing the $k$-fold products to full $m$-fold products
+introduces factors of at most $\sigma_{\min}(P)^{-(m-k)}$ and $\sigma_{\min}(BR)^{-(m-k)}$.
+Finally, $\det\bigl((BR)^*(BR)\bigr) = |\det R|^2 \det(B^* B) = \det(B^* B)$, giving the result.
+\end{proof}
+
+Each of the three operator quantities appearing in the ratio of Lemma~\ref{lem:fischer} admits an
+explicit asymptotic bound.
+
+\begin{lemma}[Three closed-form operator bounds]\label{lem:three}
+Let $|\alpha| > 1$ and $K = \lfloor \kappa m \rfloor$ with $\kappa > 1$.
+\begin{enumerate}[label=\textup{(\arabic*)}]
+\item $\sigma_{\min}(P)^{-1} \le m^3 e^{C_P(\kappa) m + O(\log m)}$, where
+$C_P(\kappa) = f_a(x_*) + f_n(y_*)$, with
+\[
+  x_* = \frac{\kappa - 1 + \sqrt{\kappa^2 + 1}}{2}, \qquad
+  y_* = \frac{1 - \kappa + \sqrt{(\kappa - 1)^2 + 8\kappa}}{4},
+\]
+and
+\begin{align*}
+  f_a(x) &= (x+1)\log(x+1) - x\log x - (\kappa - x)\log(\kappa - x)
+            - (x - \kappa + 1)\log(x - \kappa + 1), \\
+  f_n(y) &= (y + \kappa)\log(y + \kappa) - \kappa\log\kappa - 2y\log y - (1 - y)\log(1 - y).
+\end{align*}
+
+\item $\sigma_{\min}(B(\alpha) R)^{-1} \le e^{C_B(\alpha) m + O(\log m)}$ with
+$C_B(\alpha) = \log |\alpha|$.
+
+\item For any circle $\Gamma \subset \C$ enclosing $0$ and avoiding $-1$,
+$\max_j \|(A_m R)_j\|_2 \le e^{C_A(\alpha, \kappa; \Gamma) m + O(\log m)}$, where
+\[
+  C_A(\alpha, \kappa; \Gamma)
+  = \kappa \max_{w \in \Gamma} \log \left|\frac{w - (\alpha - 1)}{w + 1}\right|
+    + \max\biggl(0,\; \max_{w \in \Gamma} \log \left|\frac{1}{w} - c_0\right|\biggr).
+\]
+For real $\alpha$ and a circle $\Gamma$ symmetric about $\R$ with real intercepts $w_L < 0 < w_R$,
+both maxima are attained at $w_L$ or $w_R$. In particular, at $a = 2$ with
+$(w_L, w_R) = (-\frac{7}{20}, \frac{3}{10})$ we obtain
+$C_A(2, \kappa) = \kappa \log\frac{27}{13} + \log\frac{67}{21}$, and at $a = 3$ with
+$(w_L, w_R) = (-\frac{2}{5}, \frac{2}{5})$ we obtain
+$C_A(3, \kappa) = \kappa \log 4 + \log\frac{21}{8}$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) Restrict $P$ to its $m \times m$ leading submatrix $P_0$ supported on the zero-order columns
+$n = 1, \dots, m$, so $\sigma_{\min}(P) \ge \sigma_{\min}(P_0)$. Inverting the shifted Pascal
+matrix at $t = -(i+c+1)$ and applying Lagrange interpolation at $n = 1, \dots, m$ yields the
+explicit inverse entries
+\[
+  (P_0^{-1})_{n-1, i} = (-1)^{n-1+d}\, n \binom{m}{n} \binom{n+K}{K} a_0 \binom{K}{a_0} \Delta^d f(a_0),
+\]
+where $a_0 = i + c + 1$, $d = K - a_0$, and $f(x) = \binom{x+m}{m}/(x+n)$. The function $f(x)$ is
+a polynomial whose forward differences are all positive. Applying the discrete Leibniz rule to
+$(x+n) f(x) = \binom{x+m}{m}$ gives $(a_0 + n)\,\Delta^d f(a_0) < \binom{a_0 + m}{i+1}$, and
+maximising the Stirling exponent over $a_0/m \in [\kappa - 1, \kappa]$ and $n/m \in [0, 1]$ yields
+$C_P(\kappa) = f_a(x_*) + f_n(y_*)$.
+
+(2) Given a unit vector $\mathbf v \in \C^m$, define the polynomial
+$G(w) = \sum_{k=0}^{m-1} v_k (w - c_0)^k$ and the power series
+$F(z) = \sum_{r=1}^{\infty} (BR\mathbf v)_{(r,0)} z^r$. Under the M\"obius transformation
+$w = \frac{z/\alpha}{1 - z/\alpha}$ (equivalently $z = \frac{\alpha w}{1+w}$), a direct expansion
+shows that $\frac{F(z)}{1+w} = G(w) - \frac{c_*}{1+w}$ for a scalar $c_*$, and the open unit disc
+$|z| < 1$ corresponds precisely to the disc $|w - c_0| < \rho_{\max} = \frac{|\alpha|}{|\alpha|^2 - 1}$.
+Applying Cauchy's coefficient estimates on the circle $|w - c_0| = (1 - \frac{1}{m})\rho_{\max}$
+gives $|v_k| \le 2 M \bigl((1 + c_0)/\rho_{\max}\bigr)^m e^{O(\log m)}$ with
+$M = \sup_{|z| \le 1 - 1/m} |F(z)| \le m \|B R \mathbf v\|_2$. Since $(1+c_0)/\rho_{\max} = |\alpha|$,
+part~(2) follows.
+
+(3) From the generating function \eqref{eq:Agf} and the definition of the shift $R$, Cauchy's
+integral formula represents each entry as
+\[
+  (A_m R)_{j,k} = \frac{1}{2\pi i} \oint_{\Gamma} \frac{\alpha}{1+w}
+  \biggl(\frac{w - (\alpha - 1)}{w + 1}\biggr)^{j+c}
+  \biggl(\frac{1}{w} - c_0\biggr)^k \frac{dw}{w}.
+\]
+Estimating the integrand by its maximum modulus on $\Gamma$ gives the formula for $C_A$. For real
+$\alpha$ and a circle $\Gamma$ symmetric about $\R$, both squared moduli restrict on $\Gamma$ to
+linear fractional functions of $\operatorname{Re} w$, hence attain their extrema at $w_L$ or $w_R$.
+\end{proof}
+
+\subsection{Completion of the proof of Theorem~\ref{thm:A}}
+
+Put $C_{\mathrm{tot}}(\kappa) = C_P(\kappa) + C_B(\alpha) + C_A(\alpha, \kappa)$ and
+$\gamma(\kappa) = -\bigl(E_W(\kappa) + E_B(|\alpha|) + c_{\mathrm{den}}\bigr) > 0$. Substituting
+Lemmas~\ref{lem:covol}, \ref{lem:loggas}, \ref{lem:fischer}, and \ref{lem:three} into \eqref{eq:CBG}
+and writing $k = t m$ and $\gamma_H = (\log H)/m$, the normalised logarithm
+$\frac{1}{2m^2} \log\bigl(\covol(\Lambda_{m,K})^2 \det G_m\bigr)$ is bounded by the maximum over
+$t \in [0, 1]$ of
+\[
+  t(\gamma' + \gamma_H) - (1 - t)\beta'' - \gamma(\kappa) + (1 - t) C_{\mathrm{tot}}(\kappa) + o(1).
+\]
+Because this expression is affine in $t \in [0, 1]$, it is strictly negative on $[0, 1]$ whenever
+its endpoint values at $t = 1$ and $t = 0$ are negative, that is, whenever
+\begin{equation}\label{eq:conditions}
+  \gamma' + \gamma_H < \gamma(\kappa)
+  \qquad \text{and} \qquad
+  \beta'' > \beta'(\kappa) \coloneqq C_{\mathrm{tot}}(\kappa) - \gamma(\kappa).
+\end{equation}
+Under \eqref{eq:conditions}, Minkowski's convex body theorem produces a nonzero lattice point
+$\mathbf x \in \Lambda_{m,K}$ with $\mathbf x^* G_m \mathbf x \le m$. (When $\KK$ is imaginary
+quadratic, viewing $\Lambda_{m,K}$ inside $\R^{2m}$ gives
+$\det_{\R^{2m}} G_m = (\det_{\C} G_m)^2$ and
+$\covol_{\R^{2m}} \Lambda_{m,K} \le (\sqrt{|\mathfrak d|}/2)^m |D_m(\alpha)|^2$, so the factor
+of $2$ cancels upon taking square roots and \eqref{eq:conditions} remains unchanged.)
+
+At $a = 2$ with $(w_L, w_R) = (-\frac{7}{20}, \frac{3}{10})$, the resulting operator constants
+are listed in Table~\ref{tab:a2-ellipsoid}.
+
+\begin{table}[htbp]
+\centering
+\caption{Ellipsoid parameters at $\alpha = 2$.}
+\label{tab:a2-ellipsoid}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+Shape & $\gamma(\kappa)$ & $C_P(\kappa)$ & $C_B(2)$ & $C_A(2,\kappa)$ & $C_{\mathrm{tot}}(\kappa)$ & $\beta'(\kappa)$ \\
+\midrule
+$(7, 8)$ & $0.043618$ & $3.717698$ & $0.693147$ & $1.995470$ & $6.406315$ & $6.362697$ \\
+$(6, 7)$ & $0.042314$ & $3.747915$ & $0.693147$ & $2.012872$ & $6.453934$ & $6.411621$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\medskip\noindent\emph{Fixed linear forms: proof of Theorem~\ref{thm:A}(3).}
+Fix $\xi = q_1 \log 2 + q_2 (\log 2)^2 + q_3 \pi^2$ with $(q_2, q_3) \ne (0, 0)$, and pick a shape
+$(m_0, K_0) \in \{(7, 8), (6, 7)\}$ for which $R^{\mathrm{hom}}_{m_0, K_0}(c_2, c_3) \ne 0$. For
+any rational approximation $u/v$ with $v$ large, consider primes $p > P_0(c_2, c_3)$ exceeding
+$K_0$, the prime factors of $R^{\mathrm{hom}}_{m_0, K_0}(c_2, c_3)$, and the fixed rational
+contents of $\det \mathcal M^{(K_0)}_{m_0}$ and $\det B^{(1)}$.
+\begin{itemize}[leftmargin=2em]
+\item If $v_p(v) \in \{0, 1\}$, then $v_p(u/v) \ge -1$, so Lemma~\ref{lem:lucas} guarantees
+$\det(p^2 \mathcal M^{(K_0 p)}_{m_0 p}) \not\equiv 0 \pmod p$.
+\item If $v_p(v) = e \ge 3$, then $p^e B_m(2) \equiv 0 \pmod p$ whereas
+$\det A_m(2) = \pm 2^{m(m+1)/2} \not\equiv 0 \pmod p$ by Lemma~\ref{lem:linking}(2), whence
+$\det(p^e \N^{(K_0 p)}_{m_0 p}) \not\equiv 0 \pmod p$.
+\end{itemize}
+Thus only primes satisfying $p^2 \parallel v$ can fail to give non-vanishing. Since
+$\prod_{p^2 \parallel v} p \le v^{1/2}$, the prime number theorem supplies a valid prime $p$ in
+the interval $\bigl[P_1,\; P_1 + (\frac{1}{2} + \varepsilon)\log v\bigr]$ where
+$P_1 = \frac{\log v}{m_0 (\gamma(\kappa) - \varepsilon)}$. Applying Minkowski's vector at
+$m = m_0 p$ yields
+\[
+  \mu(\xi) \;\le\; 1 + \beta'(\kappa)\biggl(\frac{1}{\gamma(\kappa)} + \frac{m_0}{2}\biggr)
+  = \begin{cases}
+    169.1426\dots & \text{for } (7, 8), \\
+    171.7519\dots & \text{for } (6, 7).
+  \end{cases}
+\]
+By Lemma~\ref{lem:resultants}(1), the shape $(7, 8)$ applies to $\pi^2 + \log 2$,
+$\pi^2 + (\log 2)^2$, $\Li_2(\tfrac{1}{2})$, $\pi^2$, and $(\log 2)^2$, establishing part~(3).
+
+\medskip\noindent\emph{Simultaneous forms: proof of Theorem~\ref{thm:A}(2) and~(1).}
+For a general nonzero vector $\mathbf q \in \Z^4$ of height $H$, we take $v = 1$ and $u = -q_0$ in
+\eqref{eq:reduction}. Set
+\[
+  P_1 = \max\biggl(\frac{1}{6\gamma(7/6)},\; \frac{1}{7\gamma(8/7)}\biggr)(1+\varepsilon)\log H
+      = 3.9388\,(1+\varepsilon)\log H,
+  \qquad
+  P_2 = P_1 + (1+\varepsilon)\log H.
+\]
+Since $\gcd(c_2, c_3) \le 14 H$, the prime number theorem provides a prime $p \in [P_1, P_2]$
+exceeding all prime factors of $2\,\Res(R_{6,7}, R_{7,8})$, the leading coefficients, and the
+fixed block contents, and satisfying $p \nmid \gcd(c_2, c_3)$. By Lemma~\ref{lem:resultants}(1),
+at least one of the two shapes $(6, 7)$ or $(7, 8)$ has
+$R^{\mathrm{hom}}_{m_0, K_0}(c_2, c_3) \not\equiv 0 \pmod p$, so
+$\det \N^{(K_0 p)}_{m_0 p}(-q_0) \ne 0$. With $m = m_0 p$, the condition
+$\gamma' + \frac{\log H}{m} < \gamma(\kappa)$ holds and yields
+\[
+  \mu_4(2) \;\le\; \max\bigl(6\beta'(\tfrac{7}{6}),\; 7\beta'(\tfrac{8}{7})\bigr) \cdot 4.9388
+  = \max(190.00,\; 219.969) < 219.97.
+\]
+This proves Theorem~\ref{thm:A}(2). Finally, the effective lower bound $\exp(-C(\log H)^2)$ in
+part~(1) follows from part~(2) for $H \ge H_0$ together with the qualitative non-vanishing for the
+finitely many nonzero integer vectors of height $H < H_0$.
+
+%======================================================================
+\section{Complex-contour analytic bounds}\label{sec:complex}
+%======================================================================
+
+\subsection{Contour decomposition and three-measure duality}
+
+On bases such as $\alpha = 1 + i$, $\alpha = 1 - \omega^2$, or $a = -2, -3$, the real-axis bound
+of Section~\ref{sec:analytic} replaces $\alpha^{-n}$ by $|\alpha|^{-n}$ and discards the phase
+$\arg\alpha$, making $E_W + E_B + c_{\mathrm{den}} > 0$. To retain the argument of $\alpha$, we
+deform the tails of the defining series onto complex contours.
+
+\begin{lemma}[Sommerfeld--Watson decomposition]\label{lem:SW}
+Choose integers $0 \le L \le L_W$ \textup{(}with $L = \lfloor \lambda m \rfloor$ and
+$L_W = \lfloor \lambda_W m \rfloor$\textup{)} and two upward contours $\Gamma_L, \Gamma_W$
+crossing the real axis at $L + \frac{3}{8}$ and $L_W + \frac{5}{8}$, respectively, separated by
+$\operatorname{dist}(\Gamma_W/m, \Gamma_L/m) \ge 0.0025$. Introduce the one-sided meromorphic
+kernel
+\[
+  K_1(w) = \frac{2\pi i}{1 - e^{-2\pi i w}} = \frac{\pi e^{i\pi w}}{\sin \pi w},
+  \qquad \Res_{w=n} K_1(w) = 1,
+\]
+which satisfies $K_1(w) = O(1)$ for $\operatorname{Im} w \le -\frac{1}{4}$ and
+$K_1(w) = O(e^{-2\pi \operatorname{Im} w})$ for $\operatorname{Im} w \ge \frac{1}{4}$. For
+$\theta = \arg\alpha \in [0, \pi]$, define the confining contour potential
+\[
+  V_\alpha(w) = (\operatorname{Re} w)\log|\alpha|
+  + \begin{cases}
+    (2\pi - \theta)\operatorname{Im} w, & \operatorname{Im} w \ge 0, \\
+    \theta(-\operatorname{Im} w), & \operatorname{Im} w < 0.
+  \end{cases}
+\]
+Deforming the inner sum beyond $L$ to $\Gamma_L$ \textup{(}where the double pole at $w = n$
+combines with $-c_2 Q_k'(n)$ into the total derivative
+$-(c_2 - c_3)\frac{d}{dw}(W_i(w) Q_k(w))|_{w=n}$ and is eliminated by one integration by
+parts\textup{)}, deforming the outer sum beyond $L_W$ to $\Gamma_W$, and subtracting the diagonal
+on $\{1, \dots, L\}$ via the Cauchy integral
+$S^{\mathrm{disc}}_i(r) = \frac{1}{2\pi i} \oint_{|w-r| = 1/4} \frac{S_i(w)}{w-r}\, dw$, we
+obtain for every $K \ge m + 1$ the decomposition
+\[
+  \mathcal H^{(K)}\bigl(\XiVal(\alpha)\bigr)
+  = \mathcal H_{\mathrm{loc}} + c_3 W_{\mathrm{out}}\, C\, B_{\mathrm{in}}.
+\]
+\end{lemma}
+
+Expanding the determinant of $\mathcal H_{\mathrm{loc}} + c_3 W_{\mathrm{out}} C B_{\mathrm{in}}$
+produces a coupled variational problem for three measures: a discrete measure $\nu$ supported on
+$[0, \lambda]$ and two contour measures $\sigma_W$ and $\sigma_B$ supported on $\Gamma_W/m$ and
+$\Gamma_L/m$.
+
+\begin{lemma}[Three-measure potential duality]\label{lem:HCA}
+\leavevmode
+\begin{enumerate}[label=\textup{(\arabic*)}]
+\item Expanding $\det(\mathcal H_{\mathrm{loc}} + c_3 W_{\mathrm{out}} C B_{\mathrm{in}})$ by
+multilinearity over the rank $r \in \{0, \dots, m\}$ \textup{(}$s = m - r$\textup{)}, applying
+Andr\'eief's identity \cite{Andreief1886} together with Cauchy's determinant
+\[
+  \det\biggl(\frac{1}{z_b - w_c}\biggr)_{1 \le b, c \le s}
+  = (-1)^{s(s-1)/2} \frac{\Delta(\mathbf z)\Delta(\mathbf w)}{\prod_{b,c}(z_b - w_c)}
+\]
+yields, up to a factor $e^{O(m \log m)}$,
+\begin{multline*}
+  \det \mathcal H^{(K)}(\XiVal(\alpha))
+  = \sum_{r=0}^{m} \frac{(-1)^{s(s-1)/2} c_3^s}{r!\,(s!)^2}
+    \int \frac{\Delta(\mathbf u, \mathbf z)\,\Delta(\mathbf u, \mathbf w)\,\Delta(\mathbf z)\,\Delta(\mathbf w)}
+              {\prod_{b,c}(z_b - w_c)} \\
+  \times \frac{\prod_a W_{\mathrm{loc}}(u_a) \prod_b W_{\mathrm{out}}(z_b) \prod_c B_{\mathrm{in}}(w_c)}
+              {\prod_a D_K(u_a) \prod_b D_K(z_b) \prod_{k < m} k!}\,
+  d\mathbf u\, d\mathbf z\, d\mathbf w.
+\end{multline*}
+Smearing discrete nodes over intervals of length $1/m$ and contour nodes over discs of radius
+$m^{-2}$ gives
+\[
+  \limsup_{m \to \infty} \frac{\log\bigl|\det \N^{(K)}(\XiVal(\alpha))\bigr|}{m^2}
+  \;\le\; s_N(\kappa) + \frac{3}{4} + \sup_{(\nu,\sigma_W,\sigma_B) \in \mathcal P}
+          \mathcal E(\nu, \sigma_W, \sigma_B),
+\]
+where $\mathcal E(\nu, \sigma_W, \sigma_B) = Q(\nu, \sigma_W, \sigma_B) - \int V_\nu\, d\nu - \int V_W\, d\sigma_W - \int V_\alpha\, d\sigma_B$
+and the quadratic energy form is
+\[
+  Q(\nu, \sigma_W, \sigma_B)
+  = \frac{1}{2} I(\nu + \sigma_W) + \frac{1}{2} I(\nu + \sigma_B)
+    + \frac{1}{2} I(\sigma_W - \sigma_B).
+\]
+
+\item Because $Q \le 0$ on mean-zero perturbations \cite{SaffTotik1997}, any feasible reference
+triple $(\nu_0, \sigma_{W,0}, \sigma_{B,0})$ and multipliers $(\mu_1, \mu_2) \in \R^2$ give the
+upper bound
+\begin{multline*}
+  \sup_{\mathcal P} \mathcal E
+  \;\le\; -Q(\nu_0, \sigma_{W,0}, \sigma_{B,0}) + \mu_1 + \mu_2
+          + \int_{W_m} (g_W - \mu_1)_+\, dx \\
+          + \int_D \max_{v \in \mathcal V_D}
+            \bigl[v_N(g_N - \mu_1 - \mu_2) + v_W(g_W - \mu_1) + v_B(g_B - \mu_2)\bigr]\, dx,
+\end{multline*}
+where $g_N = U_{2\nu_0 + \sigma_{W,0} + \sigma_{B,0}} - V_\nu$,
+$g_W = U_{\nu_0 + 2\sigma_{W,0} - \sigma_{B,0}} - V_W$,
+$g_B = U_{\nu_0 + 2\sigma_{B,0} - \sigma_{W,0}} - V_\alpha$, and $\mathcal V_D$ is the vertex set
+of the polytope
+$\{\rho \ge 0 : \rho_W \le 1,\; \rho_B \le 1,\; \rho_N + \rho_W \le 2,\; \rho_N + \rho_B \le 2\}$.
+
+\item \emph{Panel enclosures.} If a contour panel $[p, q]$ \textup{(}$dz = q - p$, $h = |dz|$\textup{)}
+shares the corner $p = a_j$ with a source segment $[a_j, b_j]$ \textup{(}$u_j = b_j - a_j$\textup{)}
+at interior angle $\phi$, then $u_j(t) = \int_0^1 \log|p + t\, dz - (a_j + s u_j)|\, ds$ satisfies
+\[
+  u_j''(t) = \frac{h\bigl(|u_j|\cos\phi - t h\bigr)}{t\,|t\,dz - u_j|^2}.
+\]
+Hence $u_j$ is concave whenever $\cos\phi \le 0$ \textup{(}bounded above by its midpoint tangent
+for coefficients $c_j \ge 0$ and by its chord for $c_j < 0$\textup{)} and convex whenever
+$\cos\phi > 0$ and $h \le |u_j|\cos\phi$ \textup{(}chord for $c_j \ge 0$, midpoint tangent for
+$c_j < 0$\textup{)}.
+\end{enumerate}
+\end{lemma}
+
+\subsection{Mixed minors via dual functionals}
+
+To obtain quantitative linear-independence measures on the complex-contour orbits, we also need a
+contour analogue of the mixed-minor bound in Lemmas~\ref{lem:fischer} and \ref{lem:three}. The
+next lemma replaces the singular-value estimate by a dual-functional expansion of the missing rows.
+
+\begin{lemma}[Dual-functional completion for mixed minors]\label{lem:dualfunc}
+For the polynomials $P_r(z) = (r+c)! \prod_{\ell=r+c+2}^{K} (z + \ell)$ of Lemma~\ref{lem:linking},
+define the linear functionals
+\[
+  \Lambda_j(f) = \sum_{i=j}^{m-1} \frac{(-1)^{i-j}}{(j+c)!(i-j)!(m-1-i)!}\, f\bigl(-(i+c+1)\bigr)
+  \qquad (0 \le j < m).
+\]
+Then $\Lambda_j(P_r) = \delta_{r, j}$. Consequently, for any subset $I \subset \{0, \dots, m-1\}$
+of size $k$ with complement $I^c = \{j_1' < \dots < j_q'\}$ \textup{(}$q = m - k$\textup{)},
+\begin{multline*}
+  \det\bigl(P_j(x_a)\bigr)_{j \in I,\, 1 \le a \le k}
+  = \pm \Biggl(\prod_{j=0}^{m-1} (j+c)!\Biggr)
+    \sum_{i_1 = j_1'}^{m-1} \cdots \sum_{i_q = j_q'}^{m-1}
+    \Biggl[\prod_{d=1}^{q} \frac{(-1)^{i_d - j_d'}}{(j_d'+c)!(i_d - j_d')!(m-1-i_d)!}\Biggr] \\
+  \times \Delta(x_1, \dots, x_k, y_1, \dots, y_q),
+\end{multline*}
+where $y_d = -(i_d + c + 1)$. Inserting this identity into the mixed minors of \eqref{eq:CBG}
+\textup{(}with $R = I$\textup{)} and smearing the auxiliary nodes $y_d$ on discs of radius
+$1/(4m)$ yields, for $k = t m$ and $|I| = k$, $|J| = m - k$,
+\[
+  \frac{1}{m^2} \log\Biggl(|D_m(\alpha)| \left|\det \begin{bmatrix} \N_I \\ (A_m)_J \end{bmatrix}\right|\Biggr)
+  \;\le\; -\gamma(\kappa) + (1 - t) C_{\mathrm{cont}}(\kappa) + o(1),
+\]
+where, with the optimal dual multipliers $(\mu_1^*, \mu_2^*)$ of Lemma~\ref{lem:HCA},
+\begin{multline*}
+  C_{\mathrm{cont}}(\kappa)
+  = \max_{y \in [-\kappa, -(\kappa-1)]}
+    \Bigl(U_{\nu + \sigma_W}(y) - \mu_1^* + W_{\mathrm{row}}(-y, \kappa)\Bigr) \\
+  + \max_{v \in [-\kappa, 0]}
+    \Bigl(U_{\nu + \sigma_B}(v) - \mu_2^* + W_{\mathrm{col}}(-v, \kappa, |\alpha|)\Bigr),
+\end{multline*}
+with $a^* = \max(\kappa - 1, \beta/2)$,
+\begin{align*}
+  W_{\mathrm{row}}(\beta, \kappa)
+  &= \kappa - a^*\log a^* - (\beta - a^*)\log(\beta - a^*) - (\kappa - \beta)\log(\kappa - \beta), \\
+  W_{\mathrm{col}}(v, \kappa, |\alpha|)
+  &= \kappa\log\kappa - v\log v - (\kappa - v)\log(\kappa - v) + v\log|\alpha|.
+\end{align*}
+The resulting exponent $\beta'(\kappa) = C_{\mathrm{cont}}(\kappa) - \gamma(\kappa)$ then feeds
+directly into the Minkowski ellipsoid argument of Section~\ref{sec:ellipsoid}.
+\end{lemma}
+
+\subsection{The degenerate case $c_2 = c_3 = 0$}
+
+Finally, to settle the degenerate case $c_2 = c_3 = 0$ uniformly across all bases, we record the
+classical Legendre--Pad\'e approximation for $L_\alpha$ \cite{AlladiRobinson1980,Hata1990}.
+
+\begin{lemma}[Legendre--Pad\'e approximations; the case $c_2 = c_3 = 0$]\label{lem:LP}
+For any algebraic integer $\alpha \in \OK$ with $|\alpha| > 1$, the Legendre integral
+\[
+  I_n(\alpha) = \int_0^1 \frac{x^n(1-x)^n}{(\alpha - x)^{n+1}}\, dx
+  = A_n(\alpha) L_\alpha + B_n(\alpha),
+  \qquad
+  A_n(\alpha) = -\sum_{k=0}^{n} \binom{n}{k}\binom{n+k}{k}(-\alpha)^k \in \OK,
+\]
+satisfies $d_n B_n(\alpha) \in \OK$ and the non-vanishing Wronskian identity
+$A_n B_{n+1} - A_{n+1} B_n = \frac{(-1)^n}{n+1} \ne 0$. Put
+\[
+  r(\alpha) = \max_{x \in [0, 1]} \frac{x(1-x)}{|\alpha - x|},
+  \qquad
+  \gamma_{\mathrm{LP}} = -\bigl(1 + \log r(\alpha)\bigr),
+  \qquad
+  \beta_{\mathrm{LP}} = 1 + 2\log\bigl(|\sqrt{\alpha}| + |\sqrt{\alpha - 1}|\bigr).
+\]
+Whenever $\gamma_{\mathrm{LP}} > 0$, every nonzero $(c_0, c_1) \in \OK^2$ of large height $H$
+satisfies
+\[
+  |c_0 + c_1 L_\alpha| \;\ge\; H^{-\beta_{\mathrm{LP}}/\gamma_{\mathrm{LP}} - \varepsilon},
+  \qquad
+  \mu_{\KK}(L_\alpha) \;\le\; 1 + \frac{\beta_{\mathrm{LP}}}{\gamma_{\mathrm{LP}}} \;\le\; 6.184.
+\]
+The inequality $\gamma_{\mathrm{LP}} > 0$ holds on all $113$ small orbits \textup{(}with worst case
+at $\alpha = 1 + i$\textup{)} and improves monotonically for $|\alpha| > 3.35$.
+\end{lemma}
+
+%======================================================================
+\section{Proof of Theorem~\ref{thm:B}}\label{sec:orbits}
+%======================================================================
+
+\subsection{Classification of small orbits}
+
+Up to complex conjugation and multiplication by $\pm 1$ in the discriminant, an algebraic integer
+$\alpha$ in $\Q$ or an imaginary quadratic field $\KK$ satisfies a quadratic equation
+$\alpha^2 - T\alpha + N = 0$ with trace $T \in \Z$, norm $N = \Nm(\alpha) \in \Z$, and
+$T^2 - 4N \le 0$. Enumerating all pairs $(T, N)$ with $2 \le N \le 12$ and $T^2 \le 4N$ produces
+exactly $113$ conjugacy orbits: the $4$ rational integers $a = \pm 2, \pm 3$ and $109$ imaginary
+quadratic orbits distributed over the $16$ fundamental discriminants
+\[
+  \mathfrak d \in \{-3, -4, -7, -8, -11, -15, -19, -20, -23, -24, -31, -35, -39, -40, -43, -47\}.
+\]
+Every other algebraic integer $\alpha \in \OK$ with $|\alpha| > 1$ has either $a \in \Z$ with
+$|a| \ge 4$, or $\alpha \notin \Q$ with $|\alpha|^2 = \Nm(\alpha) \ge 13 > 3.35^2$.
+
+\subsection{Large bases and real-axis cases}
+
+Suppose first that $|\alpha| > 3.35$. By Lemma~\ref{lem:mono}, the real-axis analytic bound
+outperforms the denominator bound ($\gamma(\kappa) > 0$) simultaneously for all three shapes
+$(4, 5)$, $(5, 6)$, and $(6, 7)$. By Lemma~\ref{lem:resultants}(2), for every split prime
+$p > M(\alpha)$ with $\mathfrak p \nmid (c_2, c_3)$, at least one of these three shapes yields
+$\det \N^{(K_0 p)}_{m_0 p}(\alpha; u/v) \ne 0$.
+
+When $\KK$ is imaginary quadratic, split primes have natural density $\frac{1}{2}$ rather than $1$,
+which doubles the width of the prime-number-theorem windows in Section~\ref{sec:ellipsoid} from
+$\frac{1}{2}\log v$ and $\log H$ to $\log v$ and $2\log H$, respectively. Moreover, a rational
+prime $p$ fails to provide a non-vanishing prime ideal above it only if \emph{both} $\mathfrak p$
+and $\bar{\mathfrak p}$ are blocked; this forces $p^2 \mid |v|$ for fixed linear forms and
+$p \le \max(|c_2|, |c_3|) \le H$ for simultaneous forms. The Minkowski ellipsoid argument of
+Section~\ref{sec:ellipsoid} therefore carries over verbatim (with Lemma~\ref{lem:LP} handling the
+degenerate subspace $c_2 = c_3 = 0$), giving $\dim_{\KK} \mathcal V_4(\alpha) = 4$ and an effective
+finite exponent $\mu_4(\alpha)$.
+
+Among the $113$ small orbits with $2 \le \Nm(\alpha) \le 12$, explicit real-axis
+piecewise-constant rational measures in Lemma~\ref{lem:loggas} already achieve $\gamma(\kappa) > 0$
+on $58$ orbits (including $a = 2$ and $a = 3$). On each of these $58$ orbits,
+Lemma~\ref{lem:resultants}(3) supplies two coprime shapes, and the same ellipsoid argument yields
+the explicit real-axis exponents in Table~\ref{tab:exponents} (in particular, at $a = 3$,
+$\mu_4(3) \le 99.64$ and $\mu(\xi) \le 69.41$, or $\mu(\xi) \le 66.64$ generically).
+
+\subsection{Remaining small orbits}
+
+On the remaining $55$ small conjugacy orbits (which include $a = -2, -3$, $\alpha = 1 + i$, and
+$\alpha = 1 - \omega^2$), we replace the real-axis bound of Lemma~\ref{lem:loggas} with the
+complex-contour three-measure bound of Lemmas~\ref{lem:SW} and \ref{lem:HCA}, and replace the
+singular-value operator bound of Lemma~\ref{lem:three} with the dual-functional completion of
+Lemma~\ref{lem:dualfunc}. Explicit piecewise-linear contours $\Gamma_L, \Gamma_W$, rational
+step-density triples $(\nu_0, \sigma_{W,0}, \sigma_{B,0})$, and multipliers $(\mu_1, \mu_2)$
+establish $\gamma(\kappa) > 0$ and finite $\beta'(\kappa) = C_{\mathrm{cont}}(\kappa) - \gamma(\kappa)$
+on every one of the $55$ orbits. Combining these bounds with the small-orbit coprimality
+result of Lemma~\ref{lem:resultants}(3) and the degenerate-case bound of Lemma~\ref{lem:LP}
+completes the proof of Theorem~\ref{thm:B}.
+
+%======================================================================
+\section{Explicit computational data}\label{sec:certificates}
+%======================================================================
+
+All numerical inputs in the proofs above are recorded as static rational data that can be verified
+independently without optimisation:
+\begin{enumerate}[leftmargin=2em, label=\textup{(\alph*)}]
+\item For the coprimality statements of Lemma~\ref{lem:resultants}(1), explicit B\'ezout
+identities $U R_{m_1, K_1} + V R_{m_2, K_2} = C \in \Z \setminus \{0\}$ over $\Z[t]$;
+\item For the uniform coprimality of Lemma~\ref{lem:resultants}(2), the exact integer leading
+coefficients together with modular B\'ezout cofactors modulo $10^9 + 7$, $10^9 + 9$, $10^9 + 21$,
+and $10^9 + 33$;
+\item For the potential-theoretic bounds of Lemmas~\ref{lem:loggas}, \ref{lem:mono}, and
+\ref{lem:HCA}, explicit piecewise-constant rational densities, contour vertices, multipliers, and
+tail cut-offs, checked rigorously using rational interval enclosures for $\log$ and $\arctan$.
+\end{enumerate}
+The auxiliary data files and verification scripts accompany this paper.
+
+%======================================================================
+\section{Formal verification in Lean 4}\label{sec:lean}
+%======================================================================
+
+The qualitative part of Theorem~\ref{thm:A}(1)---the linear independence of
+$1, \log 2, (\log 2)^2, \pi^2$ over $\Q$---has been unconditionally formalised and verified in the
+Lean~4 proof assistant \cite{deMouraUllrich2021} using Mathlib \cite{Mathlib2020} (modules
+\texttt{FourNum/*.lean}). The formalisation contains no \texttt{sorry}, no \texttt{native\_decide},
+and no unproved hypotheses; running \texttt{\#print axioms} confirms that the main theorem and all
+of its components depend solely on the three standard axioms of Lean (\texttt{propext},
+\texttt{Classical.choice}, and \texttt{Quot.sound}).
+
+The formal proof mirrors the architecture of Sections~\ref{sec:matrices}--\ref{sec:ellipsoid}
+through the following verified components:
+\begin{itemize}[leftmargin=2em]
+\item \emph{Elementary foundations and matrix algebra.}
+\texttt{irrational\_log\_two} proves $\log 2 \notin \Q$ via Hermite's method (settling the
+$c_2 = c_3 = 0$ case); \texttt{Li2\_half} verifies Landen's identity
+$\Li_2(\frac{1}{2}) = \frac{\pi^2}{12} - \frac{1}{2}(\log 2)^2$ from the power series definition;
+\texttt{basis\_reduction} establishes \eqref{eq:reduction}; \texttt{det\_Amat} proves
+Lemma~\ref{lem:linking}(2) in any field of characteristic zero; and \texttt{shape\_contra} and
+\texttt{criterion} formalise the determinant comparison of Section~\ref{sec:ellipsoid}.
+
+\item \emph{Non-vanishing modulo $p$} (\texttt{nonVanishing}).
+For arbitrary integers $c_1, c_2, c_3, u$ with $(c_2, c_3) \ne (0, 0)$, at least one of the two
+shapes $(6, 7)$ or $(7, 8)$ satisfies $\det \N^{(K_0 p)}_{m_0 p}(2; u) \ne 0$ for all sufficiently
+large primes $p$ (Lemmas~\ref{lem:lucas} and \ref{lem:resultants}(1)). The entries of $\N$ are
+placed in closed form; $\N = T \mathcal M$ is established via an explicit anti-triangular
+Chu--Vandermonde matrix $T$; the mod-$p$ congruence of Lemma~\ref{lem:lucas} is proved using
+Lucas's theorem; and the small block determinants are evaluated exactly via $30$ kernel-checked LU
+factorisations, polynomial interpolation, and four B\'ezout identities in $\Z[t]$.
+
+\item \emph{Kernel-checked Frostman certificates} (\texttt{certB\_D2}, \texttt{certW76\_D2},
+\texttt{certW87\_D2}).
+For three compactly supported rational step densities ($42$ and $52$ bins, $4$ subcells per bin,
+supports $[0, 15]$, $[0, 130]$, $[0, 160]$), the Lean kernel verifies directly via
+\texttt{decide +kernel} and certified $\operatorname{artanh}$-series enclosures for $\log$ that
+\[
+  \mathcal D_2(V_B; \rho_B, \mu_B) \le -0.9117,
+  \qquad
+  s_N(\kappa) + \mathcal D_2\bigl(V_W^{(\kappa)}; \rho_W, \mu_W\bigr) \le
+  \begin{cases}
+    -1.2865, & \kappa = \frac{7}{6}, \\
+    -1.2557, & \kappa = \frac{8}{7}.
+  \end{cases}
+\]
+On each subcell $[a, b]$, the potential minus external field is majorised by an affine function
+$L(y)$ (combining the local bound $d_i F(b-a)$ with midpoint tangents for exterior pieces and
+chords for the concave potential), bounding the penalty integral by
+$\frac{b-a}{2}\bigl(L(a)_+ + L(b)_+\bigr)$. Because this elementary subcell bound is slightly
+looser than the exact piecewise-linear integral used in Table~\ref{tab:a2-qual}, the kernel
+exponents are slightly weaker while remaining strictly below $-c_{\mathrm{den}}(\kappa)$.
+
+\item \emph{Log-gas reduction and analytic bounds} (\texttt{logGasBound}, \texttt{analytic67},
+\texttt{analytic78}).
+The files \texttt{LogGasSeries.lean} through \texttt{LogGasMain.lean} formalise
+Lemmas~\ref{lem:WKB} and \ref{lem:loggas} for every shape $0 < m_0 < K_0$ and all probability step
+densities with integrable penalty: the series identity \eqref{eq:series}, Schur's bound
+$\|\Hilb\| \le \pi$ and finite Cauchy--Binet factorisation, confluent Vandermonde determinant
+bounds, negative definiteness of $\log|x - y|$ on mean-zero compactly supported bounded functions
+via Frullani's integral and the Gaussian cosine identity, and unit-box smearing. Combining
+\texttt{logGasBound} with the three kernel-checked certificates proves
+$|\det \N(\XiVal(2))| \le \exp\bigl((E + \varepsilon) m^2\bigr)$ unconditionally with $E = -1.448$
+for $(6, 7)$ and $E = -1.417$ for $(7, 8)$.
+
+\item \emph{Denominator bounds} (\texttt{val\_two\_Nmat\_det}, \texttt{Drat\_mul\_Ndet\_int},
+\texttt{denom67}, \texttt{denom78}).
+The files \texttt{DenomAlpha.lean}, \texttt{DenomVal.lean}, and \texttt{DenomMain.lean} formalise
+Lemmas~\ref{lem:alphaadic} and \ref{lem:covol} at $\alpha = 2$. The $2$-adic vanishing of
+Lemma~\ref{lem:alphaadic} is proved purely algebraically in $\Q[[X]]$ via exact power series for
+$M_0, M_1, N_\ell$, partial-fraction telescoping, and column scaling by $(X-1)^k$ to lift the
+determinant to $\Q[X]$ before dividing by $X^{V_2(m)}$. Odd-prime valuation bounds and row/column
+scaling yield an explicit rational denominator $D > 0$ with $D \det \N^{(K)}_m(2; u) \in \Z$, and
+Abel summation against Chebyshev's prime-sum bound yields
+$\log D \le \bigl(\frac{7}{12}\kappa^2 + \frac{3}{4} - \frac{\log 2}{6} + \varepsilon\bigr) m^2$,
+giving $c_{\mathrm{den}} = 1.42846$ for $(6, 7)$ and $1.39639$ for $(7, 8)$. Both shapes satisfy
+$c_{\mathrm{den}} + E < 0$ ($-0.0195$ and $-0.0206$, respectively).
+\end{itemize}
+
+Combining these components yields the unconditional Lean~4 theorem
+\begin{center}
+\texttt{FourNum.linearIndependent\_one\_log2\_log2sq\_pisq\_unconditional :}\\
+\texttt{LinearIndependent $\Q$ ![1, Real.log 2, Real.log 2 \^{} 2, Real.pi \^{} 2]}
+\end{center}
+(re-exported as \texttt{FourNum.one\_log2\_log2sq\_pisq\_linearIndependent} in \texttt{Solution.lean}).
+The complete Lean~4 formalisation and accompanying scripts are publicly available at
+\url{https://github.com/hodori0719/linear-independence-log2-pi2}.
+Formalising the quantitative linear-independence measures of Theorem~\ref{thm:A} (exponents
+$219.97$, $171.76$, and $169.15$) as well as Theorem~\ref{thm:B} remains a
+natural direction for future work.
+
+%======================================================================
+\begin{thebibliography}{99}
+%======================================================================
+
+\bibitem{AlladiRobinson1980}
+K.~Alladi and M.~L.~Robinson,
+\emph{Legendre polynomials and irrationality},
+J. Reine Angew. Math. \textbf{318} (1980), 137--155.
+
+\bibitem{Andreief1886}
+C.~Andr\'eief,
+\emph{Note sur une relation entre les int\'egrales d\'efinies des produits des fonctions},
+M\'em. Soc. Sci. Phys. Nat. Bordeaux (3) \textbf{2} (1886), 1--14.
+
+\bibitem{Apery1979}
+R.~Ap\'ery,
+\emph{Irrationalit\'e de $\zeta(2)$ et $\zeta(3)$},
+Ast\'erisque \textbf{61} (1979), 11--13.
+
+\bibitem{Baker1975}
+A.~Baker,
+\emph{Transcendental Number Theory},
+Cambridge University Press, Cambridge, 1975.
+
+\bibitem{BallRivoal2001}
+K.~Ball and T.~Rivoal,
+\emph{Irrationalit\'e d'une infinit\'e de valeurs de la fonction z\^eta aux entiers impairs},
+Invent. Math. \textbf{146} (2001), no.~1, 193--207.
+
+\bibitem{Beukers1979}
+F.~Beukers,
+\emph{A note on the irrationality of $\zeta(2)$ and $\zeta(3)$},
+Bull. London Math. Soc. \textbf{11} (1979), no.~3, 268--272.
+
+\bibitem{CalegariDimitrovTang2024}
+F.~Calegari, V.~Dimitrov, and Y.~Tang,
+\emph{The linear independence of $1$, $\zeta(2)$, and $L(2,\chi_{-3})$},
+preprint, arXiv:2408.15403 (2024).
+
+\bibitem{deMouraUllrich2021}
+L.~de Moura and S.~Ullrich,
+\emph{The Lean 4 theorem prover and programming language},
+in: \emph{Automated Deduction -- CADE 28},
+Lecture Notes in Comput. Sci., vol.~12699, Springer, Cham, 2021, pp.~625--635.
+
+\bibitem{HLP1934}
+G.~H.~Hardy, J.~E.~Littlewood, and G.~P\'olya,
+\emph{Inequalities},
+Cambridge University Press, Cambridge, 1934.
+
+\bibitem{Hata1990}
+M.~Hata,
+\emph{On the linear independence of the values of polylogarithmic functions},
+J. Math. Pures Appl. (9) \textbf{69} (1990), no.~2, 133--173.
+
+\bibitem{Hata1993}
+M.~Hata,
+\emph{Rational approximations to the dilogarithm},
+Trans. Amer. Math. Soc. \textbf{336} (1993), no.~1, 363--387.
+
+\bibitem{Horn1950}
+A.~Horn,
+\emph{On the singular values of a product of completely continuous operators},
+Proc. Natl. Acad. Sci. USA \textbf{36} (1950), no.~7, 374--375.
+
+\bibitem{HornJohnson2013}
+R.~A.~Horn and C.~R.~Johnson,
+\emph{Matrix Analysis}, 2nd ed.,
+Cambridge University Press, Cambridge, 2013.
+
+\bibitem{KontsevichZagier2001}
+M.~Kontsevich and D.~Zagier,
+\emph{Periods},
+in: \emph{Mathematics Unlimited---2001 and Beyond},
+Springer, Berlin, 2001, pp.~771--808.
+
+\bibitem{Lewin1981}
+L.~Lewin,
+\emph{Polylogarithms and Associated Functions},
+North-Holland, New York, 1981.
+
+\bibitem{Lindemann1882}
+F.~Lindemann,
+\emph{Ueber die Zahl $\pi$},
+Math. Ann. \textbf{20} (1882), 213--225.
+
+\bibitem{Lucas1878}
+\'E.~Lucas,
+\emph{Th\'eorie des fonctions num\'eriques simplement p\'eriodiques},
+Amer. J. Math. \textbf{1} (1878), 184--240, 289--321.
+
+\bibitem{Marcovecchio2006}
+R.~Marcovecchio,
+\emph{Linear independence of linear forms in polylogarithms},
+Ann. Sc. Norm. Super. Pisa Cl. Sci. (5) \textbf{5} (2006), no.~1, 1--11.
+
+\bibitem{Marcovecchio2009}
+R.~Marcovecchio,
+\emph{The Rhin--Viola method for $\log 2$},
+Acta Arith. \textbf{139} (2009), no.~2, 147--184.
+
+\bibitem{Mathlib2020}
+The Mathlib Community,
+\emph{The Lean mathematical library},
+in: \emph{Proceedings of the 9th ACM SIGPLAN International Conference on Certified Programs and Proofs (CPP 2020)},
+ACM, New York, 2020, pp.~367--381.
+
+\bibitem{Minkowski1896}
+H.~Minkowski,
+\emph{Geometrie der Zahlen},
+B.~G.~Teubner, Leipzig, 1896.
+
+\bibitem{Nikishin1979}
+E.~M.~Nikishin,
+\emph{On irrationality of the values of the functions $F(x,s)$},
+Math. USSR-Sb. \textbf{37} (1980), no.~3, 381--388.
+
+\bibitem{RhinViola1996}
+G.~Rhin and C.~Viola,
+\emph{On a permutation group related to $\zeta(2)$},
+Acta Arith. \textbf{77} (1996), no.~1, 23--56.
+
+\bibitem{RhinViola2005}
+G.~Rhin and C.~Viola,
+\emph{The permutation group method for the dilogarithm},
+Ann. Sc. Norm. Super. Pisa Cl. Sci. (5) \textbf{4} (2005), no.~3, 389--437.
+
+\bibitem{Rivoal2003}
+T.~Rivoal,
+\emph{Ind\'ependance lin\'eaire des valeurs des polylogarithmes},
+J. Th\'eor. Nombres Bordeaux \textbf{15} (2003), no.~2, 551--559.
+
+\bibitem{RivoalZudilin2003}
+T.~Rivoal and W.~Zudilin,
+\emph{Diophantine properties of numbers related to Catalan's constant},
+Math. Ann. \textbf{326} (2003), no.~4, 705--721.
+
+\bibitem{Rukhadze1987}
+E.~A.~Rukhadze,
+\emph{A lower bound for the approximation of $\ln 2$ by rational numbers},
+Vestnik Moskov. Univ. Ser.~I Mat. Mekh. (1987), no.~6, 25--29.
+
+\bibitem{SaffTotik1997}
+E.~B.~Saff and V.~Totik,
+\emph{Logarithmic Potentials with External Fields},
+Grundlehren der mathematischen Wissenschaften, vol.~316,
+Springer, Berlin, 1997.
+
+\bibitem{ViolaZudilin2018}
+C.~Viola and W.~Zudilin,
+\emph{Linear independence of dilogarithmic values},
+J. Reine Angew. Math. \textbf{736} (2018), 193--223.
+
+\bibitem{Waldschmidt2006}
+M.~Waldschmidt,
+\emph{Transcendence of periods: the state of the art},
+Pure Appl. Math. Q. \textbf{2} (2006), no.~2, 435--463.
+
+\bibitem{Zagier2007}
+D.~Zagier,
+\emph{The dilogarithm function},
+in: \emph{Frontiers in Number Theory, Physics, and Geometry II},
+Springer, Berlin, 2007, pp.~3--65.
+
+\end{thebibliography}
+
+\end{document}
